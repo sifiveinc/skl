@@ -171,7 +171,8 @@ __asm__ volatile(
 High-performance implementations may need to unroll and software pipeline this loop to hide the latency of the `sf.vtmv.v.t` instructions.
 
 #### Adding a bias
-The following kernel can be used to compute `C = A * B + bias`, where `bias` is a row vector that is added to each row of `A * B`. Since this kernel requires one only pointer, `float *bias`, we can pass it directly as `params` to avoid defining an extra struct.
+The following kernel can be used to compute `C = A * B + bias`, where `bias` is a row vector that is added to each row of `A * B`.
+Since this kernel requires only one pointer, `float *bias`, we can pass it directly as `params` to avoid defining an extra struct.
 ```
 void skl_gemm_add_bias_f32_f32_f32rcptexterc_xsfmmbase(
     size_t tm, size_t tn, size_t tss, void *c, size_t rsc0, size_t csc0,
@@ -189,7 +190,8 @@ void skl_gemm_add_bias_f32_f32_f32rcptexterc_xsfmmbase(
 Note that if `tss` specifies a column, then the bias is added to the *columns* of the subtile.
 
 #### Computing a global maximum
-To compute the maximum value of a matrix product, the following kernel can be used tile-by-tile to update the current maximum. As with the bias GEMM example, we can simply pass `float *max` directly as `params`.
+To compute the maximum value of a matrix product, the following kernel can be used tile-by-tile to update the current maximum.
+As with the bias GEMM example, we can simply pass `float *max` directly as `params`.
 ```
 void skl_gemm_matrix_max_f32_f32_f32rcptexterc_xsfmmbase(
     size_t tm, size_t tn, size_t tss, void *c, size_t rsc0, size_t csc0,
