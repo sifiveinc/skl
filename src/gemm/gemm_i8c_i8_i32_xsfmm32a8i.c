@@ -907,7 +907,7 @@ void skl_gemm_alpha_beta_scaling_i8_i32_i32rcptexterc_xsfmmbase(
   size_t ete = 0;
   __asm__ volatile("sf.vsettnt %0, x0, e32, w1" : "=r"(ete) : : "vtype", "vl");
 
-  if (ete <= (size_t)__riscv_vsetvlmax_e32m2() && alpha != 0 && csc0 == 1) {
+  if (ete <= __riscv_vsetvlmax_e32m2() && alpha != 0 && csc0 == 1) {
     if (beta == 0) {
       skl_gemm_alpha_beta_scaling_b0_m2_i8_i32_i32_xsfmmbase(tm, tn, alpha, tss,
                                                              c_block, rsc0);
