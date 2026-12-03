@@ -10,15 +10,10 @@
 
 #define SKL_ARRAY_LEN(ARR) sizeof((ARR)) / sizeof((ARR)[0])
 
-// S.1111.111 represent NaNs for E4M3
-static const uint8_t skl_static_nan_f8e4m3[] = {127};
-static const size_t skl_static_nan_f8e4m3_len =
-    SKL_ARRAY_LEN(skl_static_nan_f8e4m3);
-
-// Use the canonical NaN 0.11111.10 for E5M2
-static const uint8_t skl_static_nan_f8e5m2[] = {126};
-static const size_t skl_static_nan_f8e5m2_len =
-    SKL_ARRAY_LEN(skl_static_nan_f8e5m2);
+// The Zvfofp8min spec specifies that 0x7f represents the canonical NaN for
+// E4M3 and E5M2.
+static const uint8_t skl_static_nan_f8[] = {0x7f};
+static const size_t skl_static_nan_f8_len = SKL_ARRAY_LEN(skl_static_nan_f8);
 
 static const __bf16 skl_static_nan_bf16[] = {NAN};
 static const size_t skl_static_nan_bf16_len =
