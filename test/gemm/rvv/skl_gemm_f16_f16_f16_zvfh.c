@@ -97,7 +97,7 @@ gemm_f16rcprc_f16rcprc_f16rcprc_t tests[] = {
     },
 
     /* Beta 0 with NaN-initialized C */
-    {.steps = test_steps, .m1 = 32, .n1 = 256, .k1 = 32,
+    {.steps = test_steps, .m1 = 33, .n1 = 256, .k1 = 32,
      .alpha = (_Float16) 2.0f, .beta = (_Float16) 0.0f,
      .a = {.mode = SKL_TEST_RANDOM, .min = (_Float16) -1.0f, .max = (_Float16) 1.0f},
      .b = {.mode = SKL_TEST_RANDOM, .min = (_Float16) -1.0f, .max = (_Float16) 1.0f},
