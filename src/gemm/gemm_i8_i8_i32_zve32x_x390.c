@@ -104,12 +104,17 @@ SKL_FUNC_PRIVATE void skl_gemm_4xm4x4_i8_i8_i32_zve32x_x390(
   vint32m4_t c20;
   vint32m4_t c30;
 
-  if (k == 0) {
+  if (k == 0 || alpha == 0) {
     for (ii = 0; ii < m; ii++) {
       for (jj = 0; jj < n; jj += jj_vl) {
         jj_vl = __riscv_vsetvl_e32m8(n - jj);
-        vint32m8_t c0m8 = __riscv_vle32_v_i32m8(c + ii * rsc + jj, jj_vl);
-        c0m8 = __riscv_vmul_vx_i32m8(c0m8, beta, jj_vl);
+        vint32m8_t c0m8;
+        if (beta != 0) {
+          c0m8 = __riscv_vle32_v_i32m8(c + ii * rsc + jj, jj_vl);
+          c0m8 = __riscv_vmul_vx_i32m8(c0m8, beta, jj_vl);
+        } else {
+          c0m8 = __riscv_vmv_v_x_i32m8(0, jj_vl);
+        }
         __riscv_vse32_v_i32m8(c + ii * rsc + jj, c0m8, jj_vl);
       }
     }
@@ -482,50 +487,84 @@ SKL_FUNC_PRIVATE void skl_gemm_4xm4x4_i8_i8_i32_zve32x_x390(
         );
       }
 
-      int32_t *c_addr = c + (ii + 0) * rsc + jj;
-      __asm__ volatile(
-          // clang-format off
-          "\n\t"
-          "vsetvli zero, %[jj_vl], e32, m4, ta, ma \n\t"
+      if (beta != 0) {
+        int32_t *c_addr = c + (ii + 0) * rsc + jj;
+        __asm__ volatile(
+            // clang-format off
+            "\n\t"
+            "vsetvli zero, %[jj_vl], e32, m4, ta, ma \n\t"
 
-          "vle32.v %[c00], (%[c_addr]) \n\t"
-          "vmul.vx %[c00], %[c00], %[beta] \n\t"
-          "vmacc.vx %[c00], %[alpha], %[acc00] \n\t"
-          "vse32.v %[c00], (%[c_addr]) \n\t"
-          "add %[c_addr], %[c_addr], %[c_inc] \n\t"
+            "vle32.v %[c00], (%[c_addr]) \n\t"
+            "vmul.vx %[c00], %[c00], %[beta] \n\t"
+            "vmacc.vx %[c00], %[alpha], %[acc00] \n\t"
+            "vse32.v %[c00], (%[c_addr]) \n\t"
+            "add %[c_addr], %[c_addr], %[c_inc] \n\t"
 
-          "vle32.v %[c10], (%[c_addr]) \n\t"
-          "vmul.vx %[c10], %[c10], %[beta] \n\t"
-          "vmacc.vx %[c10], %[alpha], %[acc10] \n\t"
-          "vse32.v %[c10], (%[c_addr]) \n\t"
-          "add %[c_addr], %[c_addr], %[c_inc] \n\t"
+            "vle32.v %[c10], (%[c_addr]) \n\t"
+            "vmul.vx %[c10], %[c10], %[beta] \n\t"
+            "vmacc.vx %[c10], %[alpha], %[acc10] \n\t"
+            "vse32.v %[c10], (%[c_addr]) \n\t"
+            "add %[c_addr], %[c_addr], %[c_inc] \n\t"
 
-          "vle32.v %[c20], (%[c_addr]) \n\t"
-          "vmul.vx %[c20], %[c20], %[beta] \n\t"
-          "vmacc.vx %[c20], %[alpha], %[acc20] \n\t"
-          "vse32.v %[c20], (%[c_addr]) \n\t"
-          "add %[c_addr], %[c_addr], %[c_inc] \n\t"
+            "vle32.v %[c20], (%[c_addr]) \n\t"
+            "vmul.vx %[c20], %[c20], %[beta] \n\t"
+            "vmacc.vx %[c20], %[alpha], %[acc20] \n\t"
+            "vse32.v %[c20], (%[c_addr]) \n\t"
+            "add %[c_addr], %[c_addr], %[c_inc] \n\t"
 
-          "vle32.v %[c30], (%[c_addr]) \n\t"
-          "vmul.vx %[c30], %[c30], %[beta] \n\t"
-          "vmacc.vx %[c30], %[alpha], %[acc30] \n\t"
-          "vse32.v %[c30], (%[c_addr]) \n\t"
-          : [c00] "=&vr" (c00),
-            [c10] "=&vr" (c10),
-            [c20] "=&vr" (c20),
-            [c30] "=&vr" (c30),
-            [c_addr] "+&r" (c_addr)
-          : [jj_vl] "r" (jj_vl),
-            [acc00] "vr" (acc00),
-            [acc10] "vr" (acc10),
-            [acc20] "vr" (acc20),
-            [acc30] "vr" (acc30),
-            [alpha] "r" (alpha),
-            [beta] "r" (beta),
-            [c_inc] "r" (sizeof(int32_t) * rsc)
-          : "vtype", "vl", "memory"
-          // clang-format on
-      );
+            "vle32.v %[c30], (%[c_addr]) \n\t"
+            "vmul.vx %[c30], %[c30], %[beta] \n\t"
+            "vmacc.vx %[c30], %[alpha], %[acc30] \n\t"
+            "vse32.v %[c30], (%[c_addr]) \n\t"
+            : [c00] "=&vr" (c00),
+              [c10] "=&vr" (c10),
+              [c20] "=&vr" (c20),
+              [c30] "=&vr" (c30),
+              [c_addr] "+&r" (c_addr)
+            : [jj_vl] "r" (jj_vl),
+              [acc00] "vr" (acc00),
+              [acc10] "vr" (acc10),
+              [acc20] "vr" (acc20),
+              [acc30] "vr" (acc30),
+              [alpha] "r" (alpha),
+              [beta] "r" (beta),
+              [c_inc] "r" (sizeof(int32_t) * rsc)
+            : "vtype", "vl", "memory"
+            // clang-format on
+        );
+      } else { // beta == 0
+        int32_t *c_addr = c + (ii + 0) * rsc + jj;
+        __asm__ volatile(
+            // clang-format off
+            "\n\t"
+            "vsetvli zero, %[jj_vl], e32, m4, ta, ma \n\t"
+
+            "vmul.vx %[acc00], %[acc00], %[alpha] \n\t"
+            "vse32.v %[acc00], (%[c_addr]) \n\t"
+            "add %[c_addr], %[c_addr], %[c_inc] \n\t"
+
+            "vmul.vx %[acc10], %[acc10], %[alpha] \n\t"
+            "vse32.v %[acc10], (%[c_addr]) \n\t"
+            "add %[c_addr], %[c_addr], %[c_inc] \n\t"
+
+            "vmul.vx %[acc20], %[acc20], %[alpha] \n\t"
+            "vse32.v %[acc20], (%[c_addr]) \n\t"
+            "add %[c_addr], %[c_addr], %[c_inc] \n\t"
+
+            "vmul.vx %[acc30], %[acc30], %[alpha] \n\t"
+            "vse32.v %[acc30], (%[c_addr]) \n\t"
+            : [acc00] "+&vr" (acc00),
+              [acc10] "+&vr" (acc10),
+              [acc20] "+&vr" (acc20),
+              [acc30] "+&vr" (acc30),
+              [c_addr] "+&r" (c_addr)
+            : [jj_vl] "r" (jj_vl),
+              [alpha] "r" (alpha),
+              [c_inc] "r" (sizeof(int32_t) * rsc)
+            : "vtype", "vl", "memory"
+            // clang-format on
+        );
+      }
     }
   }
 
@@ -579,23 +618,39 @@ SKL_FUNC_PRIVATE void skl_gemm_4xm4x4_i8_i8_i32_zve32x_x390(
         );
       }
 
-      __asm__ volatile(
-          // clang-format off
-          "\n\t"
-          "vsetvli zero, %[jj_vl], e32, m4, ta, ma \n\t"
-          "vle32.v %[c00], (%[c_addr]) \n\t"
-          "vmul.vx %[c00], %[c00], %[beta] \n\t"
-          "vmacc.vx %[c00], %[alpha], %[acc00] \n\t"
-          "vse32.v %[c00], (%[c_addr]) \n\t"
-          : [c00] "=&vr" (c00)
-          : [jj_vl] "r" (jj_vl),
-            [acc00] "vr" (acc00),
-            [alpha] "r" (alpha),
-            [beta] "r" (beta),
-            [c_addr] "r" (c + ii * rsc + jj)
-          : "vtype", "vl", "memory"
-          // clang-format on
-      );
+      if (beta != 0) {
+        __asm__ volatile(
+            // clang-format off
+            "\n\t"
+            "vsetvli zero, %[jj_vl], e32, m4, ta, ma \n\t"
+            "vle32.v %[c00], (%[c_addr]) \n\t"
+            "vmul.vx %[c00], %[c00], %[beta] \n\t"
+            "vmacc.vx %[c00], %[alpha], %[acc00] \n\t"
+            "vse32.v %[c00], (%[c_addr]) \n\t"
+            : [c00] "=&vr" (c00)
+            : [jj_vl] "r" (jj_vl),
+              [acc00] "vr" (acc00),
+              [alpha] "r" (alpha),
+              [beta] "r" (beta),
+              [c_addr] "r" (c + ii * rsc + jj)
+            : "vtype", "vl", "memory"
+            // clang-format on
+        );
+      } else { // beta == 0
+        __asm__ volatile(
+            // clang-format off
+            "\n\t"
+            "vsetvli zero, %[jj_vl], e32, m4, ta, ma \n\t"
+            "vmul.vx %[acc00], %[acc00], %[alpha] \n\t"
+            "vse32.v %[acc00], (%[c_addr]) \n\t"
+            : [acc00] "=&vr" (acc00)
+            : [jj_vl] "r" (jj_vl),
+              [alpha] "r" (alpha),
+              [c_addr] "r" (c + ii * rsc + jj)
+            : "vtype", "vl", "memory"
+            // clang-format on
+        );
+      }
     }
   }
 }

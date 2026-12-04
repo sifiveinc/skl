@@ -21,30 +21,28 @@
  *  - All matrices are row-major (csa1 == 1, csb1 == 1, csc1 == 1)
  */
 
-#define TEST                                                                   \
-  GEMM_I8RCPRC_I8RCPRC_I32RCPRC_DEFAULTS,                                      \
-      .steps = {                                                               \
-          .init = init,                                                        \
-          .warmup = NULL,                                                      \
-          .execute = execute,                                                  \
-          .verify = gemm_i8rcprc_i8rcprc_i32rcprc_verify,                      \
-          .report = gemm_i8rcprc_i8rcprc_i32rcprc_test_report,                 \
-          .cleanup = gemm_i8rcprc_i8rcprc_i32rcprc_cleanup,                    \
-  }
-
-#define BENCH                                                                  \
-  GEMM_I8RCPRC_I8RCPRC_I32RCPRC_DEFAULTS,                                      \
-      .steps = {                                                               \
-          .init = init,                                                        \
-          .warmup = execute,                                                   \
-          .execute = execute,                                                  \
-          .verify = NULL,                                                      \
-          .report = gemm_i8rcprc_i8rcprc_i32rcprc_benchmark_report,            \
-          .cleanup = gemm_i8rcprc_i8rcprc_i32rcprc_cleanup,                    \
-  }
-
 static void init(skl_test_t *t);
 static void execute(skl_test_t *t);
+
+const skl_test_steps_t test_steps = {
+    .init = init,
+    .warmup = NULL,
+    .execute = execute,
+    .verify = gemm_i8rcprc_i8rcprc_i32rcprc_verify,
+    .report = gemm_i8rcprc_i8rcprc_i32rcprc_test_report,
+    .cleanup = gemm_i8rcprc_i8rcprc_i32rcprc_cleanup,
+};
+const skl_test_steps_t bench_steps = {
+    .init = init,
+    .warmup = execute,
+    .execute = execute,
+    .verify = NULL,
+    .report = gemm_i8rcprc_i8rcprc_i32rcprc_benchmark_report,
+    .cleanup = gemm_i8rcprc_i8rcprc_i32rcprc_cleanup,
+};
+
+#define TEST GEMM_I8RCPRC_I8RCPRC_I32RCPRC_DEFAULTS, .steps = test_steps
+#define BENCH GEMM_I8RCPRC_I8RCPRC_I32RCPRC_DEFAULTS, .steps = bench_steps
 
 // clang-format off
 gemm_i8rcprc_i8rcprc_i32rcprc_t tests[] = {
@@ -66,7 +64,7 @@ gemm_i8rcprc_i8rcprc_i32rcprc_t tests[] = {
     {TEST, .m1 = 33,  .n1 = 1,   .k1 = 31, .alpha = 1},
     /* k=0 edge case (C = beta*C, no A*B contribution) */
     {TEST, .m1 = 33,  .n1 = 33,  .k1 = 0,  .alpha = 1},
-    {TEST, .m1 = 16,  .n1 = 16,  .k1 = 0,  .alpha = 1,  .beta = 1},
+    {TEST, .m1 = 17,  .n1 = 16,  .k1 = 0,  .alpha = 1,  .beta = 2},
     /* Vector length boundary tests (multiples of 4, 8, 16, 32) */
     {TEST, .m1 = 16,  .n1 = 16,  .k1 = 16, .alpha = 1},
     {TEST, .m1 = 32,  .n1 = 32,  .k1 = 32, .alpha = 1},
@@ -78,7 +76,10 @@ gemm_i8rcprc_i8rcprc_i32rcprc_t tests[] = {
     {TEST, .m1 = 129, .n1 = 33,  .k1 = 32, .alpha = 1},
     {TEST, .m1 = 31,  .n1 = 133, .k1 = 32, .alpha = 1},
     /* Beta scaling test (beta=1, accumulate into existing C) */
-    {TEST, .m1 = 32,  .n1 = 32,  .k1 = 32, .alpha = 1,  .beta = 1},
+    {TEST, .m1 = 33,  .n1 = 32,  .k1 = 32, .alpha = 1,  .beta = 1},
+    /* Alpha 0 */
+    {TEST, .m1 = 33,  .n1 = 32,  .k1 = 32, .alpha = 0,  .beta = 2},
+    {TEST, .m1 = 33,  .n1 = 32,  .k1 = 32, .alpha = 0,  .beta = 0},
 #endif // SKL_ENABLE_TESTS
 };
 // clang-format on
