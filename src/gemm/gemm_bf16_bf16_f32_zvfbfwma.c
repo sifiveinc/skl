@@ -61,7 +61,7 @@ SKL_FUNC_PRIVATE void skl_gemm_4xm4x1_bf16_bf16_f32_zvfbfwma(
   if (k == 0 || alpha == 0.0f) {
     for (ii = 0; ii < m; ii++) {
       for (size_t jj = 0; jj < n; jj += jj_vl) {
-        jj_vl = __riscv_vsetvl_e32m4(n - jj);
+        jj_vl = __riscv_vsetvl_e32m8(n - jj);
         vfloat32m8_t c0;
         if (beta != 0.0f) {
           c0 = __riscv_vle32_v_f32m8(c + ii * rsc + jj, jj_vl);
