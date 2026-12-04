@@ -172,7 +172,7 @@ SKL_FUNC_PRIVATE void skl_gemm_4xm4x1_i8_i8_i32_zve32x(
         c0 = __riscv_vmul_vx_i32m8(c0, beta, jj_vl);
         c0 = __riscv_vmacc_vx_i32m8(c0, alpha, acc0, jj_vl);
       } else {
-        c0 = __riscv_vmul_vx_i32m8(c0, alpha, jj_vl);
+        c0 = __riscv_vmul_vx_i32m8(acc0, alpha, jj_vl);
       }
       __riscv_vse32_v_i32m8(c + (ii + 0) * rsc + jj, c0, jj_vl);
     }
