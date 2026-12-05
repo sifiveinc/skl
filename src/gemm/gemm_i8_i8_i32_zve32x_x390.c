@@ -643,7 +643,7 @@ SKL_FUNC_PRIVATE void skl_gemm_4xm4x4_i8_i8_i32_zve32x_x390(
             "vsetvli zero, %[jj_vl], e32, m4, ta, ma \n\t"
             "vmul.vx %[acc00], %[acc00], %[alpha] \n\t"
             "vse32.v %[acc00], (%[c_addr]) \n\t"
-            : [acc00] "=&vr" (acc00)
+            : [acc00] "+&vr" (acc00)
             : [jj_vl] "r" (jj_vl),
               [alpha] "r" (alpha),
               [c_addr] "r" (c + ii * rsc + jj)
