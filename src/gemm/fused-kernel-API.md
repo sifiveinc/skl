@@ -1,3 +1,7 @@
+> [!NOTE]
+> This API is still under development.
+> Any functions marked with `SKL_FUNC_PRIVATE` are subject to backward-incompatible changes at any time.
+
 # Xsfmm Fused Kernel API
 In applications, users might want to perform an operation such as alpha/beta scaling, adding a bias, applying an activation function, etc. after computing a matrix product.
 The simplest approach is to have distinct GEMM and post-GEMM kernels.
