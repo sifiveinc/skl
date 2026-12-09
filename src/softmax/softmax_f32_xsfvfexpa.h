@@ -156,8 +156,8 @@ void skl_softmax_f32r_xsfvfexpa(float *O, size_t rso, const float *A,
  * Finds and returns in B the scalar maximum value for each of M rows
  * in input matrix A.
  */
-void skl_softmax_redmax_f32r_zve32f(float *B, const float *a, size_t rsa,
-                                    size_t m, size_t n);
+void skl_softmax_redmax_f32r_xsfvfexpa(float *B, const float *a, size_t rsa,
+                                       size_t m, size_t n);
 
 /**
  * @brief F32 2D Exponentials and their Sum
@@ -224,9 +224,9 @@ void skl_softmax_redmaxsumexp_f32r_xsfvfexpa(float *B, float *S, const float *A,
  * This function computes `Y[i][j] = E[i][j] / S[i]`.  It uses a
  * multiplication-by-reciprocal strategy.
  */
-void skl_softmax_divc_f32r_zve32f(float *Y, size_t rsy, const float *E,
-                                  size_t rse, const float *S, size_t m,
-                                  size_t n);
+void skl_softmax_divc_f32r_xsfvfexpa(float *Y, size_t rsy, const float *E,
+                                     size_t rse, const float *S, size_t m,
+                                     size_t n);
 
 /**
  * @brief F32 2D Scaled Exponentials
@@ -250,10 +250,10 @@ void skl_softmax_divc_f32r_zve32f(float *Y, size_t rsy, const float *E,
  * Exploits the SiFive vector floating-point exponential approximation
  * instruction to compute the exponential.
  */
-void skl_softmax_expdiv_f32r_zve32f(float *Y, size_t rsy, const float *A,
-                                    size_t rsa, float beta, const float *B,
-                                    size_t bs, const float *S, size_t m,
-                                    size_t n);
+void skl_softmax_expdiv_f32r_xsfvfexpa(float *Y, size_t rsy, const float *A,
+                                       size_t rsa, float beta, const float *B,
+                                       size_t bs, const float *S, size_t m,
+                                       size_t n);
 
 /**
  * @brief F32 Softmax Summation Rebias

@@ -71,17 +71,16 @@ void skl_softmax_f32r_ref(float *s, size_t rss, const float *a, size_t rsa,
 void skl_softmax_redmax_f32r_ref(float *B, const float *a, size_t rsa, size_t m,
                                  size_t n);
 
-void skl_softmax_expsum_f32r_ref(float *E, size_t rse, float *S,
-                                 const float *a, size_t rsa, float beta,
-                                 const float *B, size_t bs, size_t m, size_t n);
+void skl_softmax_expsum_f32r_ref(float *E, size_t rse, float *S, const float *a,
+                                 size_t rsa, float beta, const float *B,
+                                 size_t bs, size_t m, size_t n);
 
 void skl_softmax_redmaxsumexp_f32r_ref(float *B, float *S, const float *a,
                                        size_t rsa, float beta, size_t m,
                                        size_t n);
 
-void skl_softmax_divc_f32r_zve32f(float *Y, size_t rsy, const float *E,
-                                  size_t rse, const float *S, size_t m,
-                                  size_t n);
+void skl_softmax_divc_f32r_ref(float *Y, size_t rsy, const float *E, size_t rse,
+                               const float *S, size_t m, size_t n);
 
 void skl_softmax_expdiv_f32r_ref(float *Y, size_t rsy, const float *A,
                                  size_t rsa, float beta, const float *B,

@@ -3,6 +3,10 @@
 // See LICENSE file in the project root for full license information.
 // SPDX-License-Identifier: MIT
 
+#if !defined(__riscv_xsfvfexp32e)
+#error This file requires the Xsfvfexp32e extension
+#endif
+
 #include "skl-test-driver.h"
 #include "skl.h"
 #include "softmax/softmax_f32.h"

@@ -52,7 +52,7 @@ SKL_FUNC float skl_softmax_expsum_f32_ref(float *E, const float *src,
 
 SKL_FUNC float skl_softmax_redmaxsumexp_f32_ref(float *B, const float *src,
                                                 float beta, size_t n) {
-  *B = skl_softmax_redmax_f32_ref(src, n), sum = 0;
+  *B = skl_softmax_redmax_f32_ref(src, n);
   return skl_softmax_expsum_f32_ref(NULL, src, beta, *B, n);
 }
 
@@ -111,7 +111,7 @@ SKL_FUNC void skl_softmax_expdiv_f32r_ref(float *Y, size_t rsy, const float *A,
                                           const float *B, size_t bs,
                                           const float *S, size_t m, size_t n) {
   for (size_t i = 0; i < m; i++)
-    skl_softmax_expdiv_f32_ref(E + i * rse, A + i * rsa, beta, *(B + i * bs),
+    skl_softmax_expdiv_f32_ref(Y + i * rsy, A + i * rsa, beta, *(B + i * bs),
                                S[i], n);
 }
 
@@ -124,3 +124,4 @@ SKL_FUNC void skl_softmax_rebias_f32r_ref(float *E, float *S, const float *s,
     if (E)
       E[i] = e;
   }
+}
