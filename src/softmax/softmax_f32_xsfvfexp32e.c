@@ -71,7 +71,7 @@ SKL_FUNC float skl_softmax_expsum_f32_xsfvfexp32e(float *E, const float *src,
     if (E)
       __riscv_vse32_v_f32m8(E + i, vy, vl);
   }
-  vfloat32m1_t ssum = __riscv_vfmv_s_f_f32m1(0.0f, n);
+  vfloat32m1_t ssum = __riscv_vfmv_s_f_f32m1(0.0f, 1);
   ssum = __riscv_vfredusum_vs_f32m8_f32m1(vsum, ssum, n);
   return __riscv_vfmv_f_s_f32m1_f32(ssum);
 }
@@ -107,7 +107,7 @@ SKL_FUNC float skl_softmax_redmaxsumexp_f32_xsfvfexp32e(float *B,
 
   /* Reduce corrected sums */
   vf = __riscv_vlmul_trunc_v_f32m4_f32m1(vsum);
-  vf = __riscv_vfredmax_vs_f32m4_f32m1(vsum, vf, n);
+  vf = __riscv_vfredusum_vs_f32m4_f32m1(vsum, vf, n);
   return __riscv_vfmv_f_s_f32m1_f32(vf); /* global sum */
 }
 
