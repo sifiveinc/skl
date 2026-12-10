@@ -596,6 +596,27 @@ skl_add_test(
   ""
 )
 skl_add_test(
+  skl_softmax_divc_f32_zve32f
+  softmax/softmax_divc_f32.c
+  softmax/skl_softmax_divc_f32_zve32f.c
+  "zve32f"
+  ""
+)
+skl_add_test(
+  skl_softmax_divc_f32_xsfvfexpa
+  softmax/softmax_divc_f32.c
+  softmax/skl_softmax_divc_f32_xsfvfexpa.c
+  "xsfvfexpa"
+  ""
+)
+skl_add_test(
+  skl_softmax_divc_f32_xsfvfexp32e
+  softmax/softmax_divc_f32.c
+  softmax/skl_softmax_divc_f32_xsfvfexp32e.c
+  "xsfvfexp32e"
+  ""
+)
+skl_add_test(
   skl_softmax_expsum_f32_ref
   softmax/softmax_expsum_f32.c
   softmax/skl_softmax_expsum_f32_ref.c
@@ -669,6 +690,27 @@ skl_add_test(
   skl_softmax_redmax_f32_xsfvfexp32e
   softmax/softmax_redmax_f32.c
   softmax/skl_softmax_redmax_f32_xsfvfexp32e.c
+  "xsfvfexp32e"
+  ""
+)
+skl_add_test(
+  skl_softmax_divc_f32r_zve32f
+  softmax/softmax_divc_f32.c
+  softmax/skl_softmax_divc_f32r_zve32f.c
+  "zve32f"
+  ""
+)
+skl_add_test(
+  skl_softmax_divc_f32r_xsfvfexpa
+  softmax/softmax_divc_f32.c
+  softmax/skl_softmax_divc_f32r_xsfvfexpa.c
+  "xsfvfexpa"
+  ""
+)
+skl_add_test(
+  skl_softmax_divc_f32r_xsfvfexp32e
+  softmax/softmax_divc_f32.c
+  softmax/skl_softmax_divc_f32r_xsfvfexp32e.c
   "xsfvfexp32e"
   ""
 )
