@@ -159,17 +159,17 @@ SKL_FUNC float skl_softmax_redmaxsumexp_f32_zve32f(float *B, const float *src,
   for (size_t i = vl; i < n; i += vl) {
     vl = __riscv_vsetvl_e32m4(n - i);
     vfloat32m4_t vx = __riscv_vle32_v_f32m4(src + i, vl);
-    vfloat32m4_t vm = __riscv_vfmax_vv_f32m4(vmax, vx, vl);
+    vfloat32m4_t vm = __riscv_vfmax_vv_f32m4_tu(vmax, vmax, vx, vl);
     /* Compute correction and exponentials */
     vfloat32m4_t vc = skl_softmax_vfexp_vv_f32m4_zve32f(vmax, beta, vm, vl);
     vfloat32m4_t ve = skl_softmax_vfexp_vv_f32m4_zve32f(vx, beta, vm, vl);
     /* Rebias and Accumulate */
-    vsum = __riscv_vfmadd_vv_f32m4(vsum, vc, ve, vl);
+    vsum = __riscv_vfmadd_vv_f32m4_tu(vsum, vc, ve, vl);
     vmax = vm;
   }
 
   /* Reduce maximum */
-  vfloat32m1_t vf = __riscv_vlmul_trunc_v_f32m4_f32m1(vmax);
+  vfloat32m1_t vf = __riscv_vfmv_v_f_f32m1(__builtin_nanf(""), 1);
   vf = __riscv_vfredmax_vs_f32m4_f32m1(vmax, vf, n);
   *B = __riscv_vfmv_f_s_f32m1_f32(vf); /* global maximum */
 
@@ -178,7 +178,7 @@ SKL_FUNC float skl_softmax_redmaxsumexp_f32_zve32f(float *B, const float *src,
   vsum = __riscv_vfmul_vv_f32m4(vsum, vc, n);
 
   /* Reduce corrected sums */
-  vf = __riscv_vlmul_trunc_v_f32m4_f32m1(vsum);
+  vf = __riscv_vfmv_v_f_f32m1(0.0f, 1);
   vf = __riscv_vfredusum_vs_f32m4_f32m1(vsum, vf, n);
   return __riscv_vfmv_f_s_f32m1_f32(vf); /* global sum */
 }

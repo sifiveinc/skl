@@ -13,15 +13,15 @@ typedef struct {
   skl_test_steps_t steps;
 
   // Configurable parameters (Softmax function and arguments)
-  void *func;  // polymorphic pointer to function
-  char *name;  // name of the function under test
-  size_t m, n; // row and column count
+  void *func;      // polymorphic pointer to function
+  char *name;      // name of the function under test
+  size_t m, n;     // row and column count
   size_t rsa, rss; // row strides of input and output
 
   // Buffer for input data
   SKL_TEST_BUFFER(float) a;
 
-  float *s;  // result
+  float *s; // result
 } softmax_f32_t;
 
 void softmax_f32_init(skl_test_t *t);
