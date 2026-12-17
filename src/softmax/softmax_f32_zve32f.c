@@ -131,6 +131,9 @@ SKL_FUNC_PRIVATE vfloat32m8_t skl_softmax_vfexp_vf_f32m8_zve32f(vfloat32m8_t vx,
 
 SKL_FUNC float skl_softmax_expsum_f32_zve32f(float *E, const float *src,
                                              float beta, float bias, size_t n) {
+  if (n == 0)
+    return 0.0f;
+
   size_t vl;
   /* Vector accumulator.  It is likely spilled by the compiler early
      in the loop, so keep a full m8 vector to simplify. */
@@ -145,13 +148,18 @@ SKL_FUNC float skl_softmax_expsum_f32_zve32f(float *E, const float *src,
     if (E)
       __riscv_vse32_v_f32m8(E + i, vy, vl);
   }
-  vfloat32m1_t ssum = __riscv_vfmv_s_f_f32m1(0.0f, 1);
+  vfloat32m1_t ssum = __riscv_vfmv_s_f_f32m1(0.0f, n);
   ssum = __riscv_vfredusum_vs_f32m8_f32m1(vsum, ssum, n);
   return __riscv_vfmv_f_s_f32m1_f32(ssum);
 }
 
 SKL_FUNC float skl_softmax_redmaxsumexp_f32_zve32f(float *B, const float *src,
                                                    float beta, size_t n) {
+  if (n == 0) {
+    *B = __builtin_nanf("");
+    return 0.0f;
+  }
+
   size_t vl = __riscv_vsetvl_e32m4(n);
   vfloat32m4_t vmax = __riscv_vle32_v_f32m4(src, vl);
   vfloat32m4_t vsum = __riscv_vfmv_v_f_f32m4(1.0f, vl);
@@ -169,7 +177,7 @@ SKL_FUNC float skl_softmax_redmaxsumexp_f32_zve32f(float *B, const float *src,
   }
 
   /* Reduce maximum */
-  vfloat32m1_t vf = __riscv_vfmv_v_f_f32m1(__builtin_nanf(""), 1);
+  vfloat32m1_t vf = __riscv_vlmul_trunc_v_f32m4_f32m1(vmax);
   vf = __riscv_vfredmax_vs_f32m4_f32m1(vmax, vf, n);
   *B = __riscv_vfmv_f_s_f32m1_f32(vf); /* global maximum */
 
@@ -178,7 +186,7 @@ SKL_FUNC float skl_softmax_redmaxsumexp_f32_zve32f(float *B, const float *src,
   vsum = __riscv_vfmul_vv_f32m4(vsum, vc, n);
 
   /* Reduce corrected sums */
-  vf = __riscv_vfmv_v_f_f32m1(0.0f, 1);
+  vf = __riscv_vfmv_s_f_f32m1(0.0f, n);
   vf = __riscv_vfredusum_vs_f32m4_f32m1(vsum, vf, n);
   return __riscv_vfmv_f_s_f32m1_f32(vf); /* global sum */
 }
