@@ -11,6 +11,14 @@
 extern "C" {
 #endif
 
+/** @file softmax_f32.h
+ *
+ * Reference functions for F32 Softmax functions.
+ *
+ * @note Functions here are for API documentation purposes only, and
+ * should not be used for performance applications.
+ */
+
 /**
  * @brief Reference 1D unit-strided stable softmax.
  *
@@ -26,12 +34,21 @@ extern "C" {
  *    x_sum  := sum(x_i)
  *    x_i    := x_i / x_sum
  * ```
- *
- * @note
- * This function is for API documentation purposes only, and should not be used
- * for performance applications.
  */
 void skl_softmax_f32_ref(float *pDst, const float *pSrc, float beta, size_t n);
+
+float skl_softmax_redmax_f32_ref(const float *src, size_t n);
+
+float skl_softmax_expsum_f32_ref(float *E, const float *src, float beta,
+                                 float bias, size_t n);
+
+float skl_softmax_redmaxsumexp_f32_ref(float *B, const float *src, float beta,
+                                       size_t n);
+
+void skl_softmax_divc_f32_ref(float *y, const float *E, float c, size_t n);
+
+void skl_softmax_expdiv_f32_ref(float *y, const float *x, float beta,
+                                float bias, float c, size_t n);
 
 /**
  * @brief Reference 2D stable softmax, reducing rows.
@@ -47,13 +64,31 @@ void skl_softmax_f32_ref(float *pDst, const float *pSrc, float beta, size_t n);
  * Both S and A are unit-stride row-major matrices.
  *
  * @note Input A and output S matrices may only overlap if S == A.
- *
- * @note
- * This function is for API documentation purposes only, and should
- * not be used for performance applications.
  */
 void skl_softmax_f32r_ref(float *s, size_t rss, const float *a, size_t rsa,
                           float beta, size_t m, size_t n);
+
+void skl_softmax_redmax_f32r_ref(float *B, const float *a, size_t rsa, size_t m,
+                                 size_t n);
+
+void skl_softmax_expsum_f32r_ref(float *E, size_t rse, float *S, const float *a,
+                                 size_t rsa, float beta, const float *B,
+                                 size_t bs, size_t m, size_t n);
+
+void skl_softmax_redmaxsumexp_f32r_ref(float *B, float *S, const float *a,
+                                       size_t rsa, float beta, size_t m,
+                                       size_t n);
+
+void skl_softmax_divc_f32r_ref(float *Y, size_t rsy, const float *E, size_t rse,
+                               const float *S, size_t m, size_t n);
+
+void skl_softmax_expdiv_f32r_ref(float *Y, size_t rsy, const float *A,
+                                 size_t rsa, float beta, const float *B,
+                                 size_t bs, const float *S, size_t m, size_t n);
+
+void skl_softmax_rebias_f32r_ref(float *E, float *S, const float *s,
+                                 const float *b0, const float *b1, float beta,
+                                 size_t b);
 
 #if defined(__cplusplus)
 } // extern "C"
