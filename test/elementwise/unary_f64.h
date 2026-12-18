@@ -50,8 +50,8 @@ void unary_f64_verify(skl_test_t *t);
 void unary_f64_report(skl_test_t *t);
 void unary_f64_cleanup(skl_test_t *t);
 
-#define UNARY_F32_TEST_DEFAULTS .in = {.len = 65536, .mode = SKL_TEST_RANDOM}
-#define UNARY_F32_BENCH_DEFAULTS .in = {.len = 1024, .mode = SKL_TEST_SEQ}
+#define UNARY_F64_TEST_DEFAULTS .in = {.len = 65536, .mode = SKL_TEST_RANDOM}
+#define UNARY_F64_BENCH_DEFAULTS .in = {.len = 1024, .mode = SKL_TEST_SEQ}
 #define BASIC_STEPS                                                            \
   .steps = {                                                                   \
       .init = unary_f64_init,                                                  \
@@ -61,12 +61,12 @@ void unary_f64_cleanup(skl_test_t *t);
   }
 
 #define TEST                                                                   \
-  UNARY_F32_TEST_DEFAULTS, BASIC_STEPS, .steps.warmup = NULL,                  \
+  UNARY_F64_TEST_DEFAULTS, BASIC_STEPS, .steps.warmup = NULL,                  \
                                         .steps.verify = unary_f64_verify,      \
                                         .ctx.max_errors = 10
 
 #define BENCH                                                                  \
-  UNARY_F32_BENCH_DEFAULTS, BASIC_STEPS, .steps.warmup = unary_f64_execute,    \
+  UNARY_F64_BENCH_DEFAULTS, BASIC_STEPS, .steps.warmup = unary_f64_execute,    \
                                          .steps.verify = NULL
 
 #define FUNCTION_TESTS(FUN, REF_FUN, MIN, MAX, ULP)                            \

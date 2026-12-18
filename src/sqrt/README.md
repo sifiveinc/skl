@@ -2,9 +2,9 @@
 
 The ubiquitous square-root function.
 
-It's implementation here serves several purposes:
+Its implementation here serves several purposes:
 
-1) to document some best-practice use of RVV's `vfrsqrt7.v` instruction, and
+1) to document some best-practice use of RVV's `vfrsqrt7.v` instruction,
 
 2) to demonstrate the variety of approaches available, and
 
