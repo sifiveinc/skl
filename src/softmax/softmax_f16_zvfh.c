@@ -11,14 +11,34 @@
 #include <riscv_vector.h>
 #include <stddef.h>
 
+SKL_FUNC_PRIVATE void skl_softmax_f16_fill(_Float16 *dst, _Float16 value,
+                                           size_t n) {
+  for (size_t i = 0; i < n; ++i) dst[i] = value;
+}
+
 /* Implementation is unrolled x2 for additional vector ILP */
 SKL_FUNC void skl_softmax_f16_zvfh(_Float16 *dst, const _Float16 *src,
                                    const _Float16 beta, const size_t n) {
+  if (n == 0) return;
+  if (beta != beta) {
+    skl_softmax_f16_fill(dst, beta, n);
+    return;
+  }
   size_t vl = __riscv_vsetvl_e16m8(n);
   vfloat16m8_t vmax = __riscv_vle16_v_f16m8(src, vl);
+  long nan_index = __riscv_vfirst_m_b2(__riscv_vmfne_vv_f16m8_b2(vmax, vmax, vl), vl);
+  if (nan_index >= 0) {
+    skl_softmax_f16_fill(dst, src[nan_index], n);
+    return;
+  }
   for (size_t i = vl; i < n; i += vl) {
     vl = __riscv_vsetvl_e16m8(n - i);
     vfloat16m8_t vx = __riscv_vle16_v_f16m8(src + i, vl);
+    nan_index = __riscv_vfirst_m_b2(__riscv_vmfne_vv_f16m8_b2(vx, vx, vl), vl);
+    if (nan_index >= 0) {
+      skl_softmax_f16_fill(dst, src[i + (size_t)nan_index], n);
+      return;
+    }
     vmax = __riscv_vfmax_vv_f16m8_tu(vmax, vmax, vx, vl);
   }
   vfloat16m1_t vfirst = __riscv_vlmul_trunc_v_f16m8_f16m1(vmax);
