@@ -236,6 +236,11 @@
 #include "pack/pack_e16_zve32x.h"
 #include "pack/pack_e32_zve32x.h"
 #include "pack/pack_e8_zve32x.h"
+#include "pack/pack_qu4b32sf16z8_qi4b32sf16_zve32x.h"
+#endif
+
+#if defined(__riscv_zve32f)
+#include "pack/pack_f32_qi8b32sf32_zve32f.h"
 #endif
 
 #if defined(__riscv_xsfmmbase)

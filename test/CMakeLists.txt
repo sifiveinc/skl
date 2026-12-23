@@ -428,6 +428,34 @@ skl_add_test(
   ""
 )
 skl_add_test(
+  skl_pack_f32_qi8b32sf32_ref
+  pack/pack_f32_qi8b32sf32.c
+  pack/skl_pack_f32_qi8b32sf32_ref.c
+  ""
+  ""
+)
+skl_add_test(
+  skl_pack_f32_qi8b32sf32_zve32f
+  pack/pack_f32_qi8b32sf32.c
+  pack/rvv/skl_pack_f32_qi8b32sf32_zve32f.c
+  "zve32f"
+  ""
+)
+skl_add_test(
+  skl_pack_qu4b32sf16z8_qi4b32sf16_ref
+  pack/pack_qu4b32sf16z8_qi4b32sf16.c
+  pack/skl_pack_qu4b32sf16z8_qi4b32sf16_ref.c
+  ""
+  ""
+)
+skl_add_test(
+  skl_pack_qu4b32sf16z8_qi4b32sf16_zve32x
+  pack/pack_qu4b32sf16z8_qi4b32sf16.c
+  pack/rvv/skl_pack_qu4b32sf16z8_qi4b32sf16_zve32x.c
+  "zve32x"
+  ""
+)
+skl_add_test(
   skl_sigmoid_bf16_zve32f
   elementwise/unary_bf16.c
   sigmoid/sigmoid_bf16_zve32f.c
