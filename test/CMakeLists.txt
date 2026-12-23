@@ -232,6 +232,20 @@ skl_add_test(
   ""
 )
 skl_add_test(
+  skl_gemm_qi8b32sf32_qi4b32sf16_f32_ref
+  gemm/gemm_qi8b32sf32_qi4b32sf16_f32.c
+  gemm/skl_gemm_qi8b32sf32_qi4b32sf16_f32_ref.c
+  ""
+  ""
+)
+skl_add_test(
+  skl_gemm_qi8b32sf32_qi4b32sf16_f32_xsfvqdotq
+  gemm/gemm_qi8b32sf32_qi4b32sf16_f32.c
+  gemm/xsfvqdotq/skl_gemm_qi8b32sf32_qi4b32sf16_f32_xsfvqdotq.c
+  "xsfvqdotq;zve32f;zvfh"
+  ""
+)
+skl_add_test(
   skl_gemm_i8c_i8_i32_xsfmm32a8i
   gemm/gemm_i8rcprc_i8rcprc_i32rcprc.c
   gemm/xsfmm/skl_gemm_i8c_i8_i32_xsfmm32a8i.c

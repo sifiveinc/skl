@@ -60,6 +60,11 @@
 #include "gemm/gemm_i8rcp1x4_i8p4x1c_i32_xsfvqdotq.h"
 #endif
 
+#if defined(__riscv_xsfvqdotq) && defined(__riscv_zve32f) &&                   \
+    defined(__riscv_zvfh)
+#include "gemm/gemm_qi8b32sf32_qi4b32sf16_f32_xsfvqdotq.h"
+#endif
+
 /*
  * Exponential Function Kernels
  */
