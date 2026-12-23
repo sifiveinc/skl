@@ -18,6 +18,7 @@ add_library(${SKL_REF}
     exp/exp_f16.c
     exp/exp_f32.c
     gelu/gelu_f32.c
+    gemm/gemm_qi8b32sf32_qi4b32sf16_f32.c
     gemm/gemm_bf16rc_bf16rc_f32rc.c
     gemm/gemm_bf16rcprc_bf16rcprc_f32rcprc.c
     gemm/gemm_f8e4m3rc_f8e4m3rc_f32rc.c
@@ -37,6 +38,8 @@ add_library(${SKL_REF}
     pack/pack_e16rc_e16rcprc.c
     pack/pack_e32rc_e32rcprc.c
     pack/pack_e8rc_e8rcprc.c
+    pack/pack_f32_qi8b32sf32.c
+    pack/pack_qu4b32sf16z8_qi4b32sf16.c
     pack/transpose_e16.c
     pack/transpose_e32.c
     pack/transpose_e8.c

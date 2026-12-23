@@ -29,6 +29,8 @@
 #include "ref/gemm/gemm_f8e5m2rcprc_f8e5m2rcprc_f32rcprc.h"
 #include "ref/gemm/gemm_i8rcprc_i8rcprc_i32rcprc.h"
 
+#include "ref/gemm/gemm_qi8b32sf32_qi4b32sf16_f32.h"
+
 /*
  * Exponential Function Kernels
  */
@@ -82,6 +84,8 @@
 #include "ref/pack/pack_e16rc_e16rcprc.h"
 #include "ref/pack/pack_e32rc_e32rcprc.h"
 #include "ref/pack/pack_e8rc_e8rcprc.h"
+#include "ref/pack/pack_f32_qi8b32sf32.h"
+#include "ref/pack/pack_qu4b32sf16z8_qi4b32sf16.h"
 #include "ref/pack/transpose_e16.h"
 #include "ref/pack/transpose_e32.h"
 #include "ref/pack/transpose_e8.h"
