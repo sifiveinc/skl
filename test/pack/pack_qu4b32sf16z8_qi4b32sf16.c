@@ -246,10 +246,11 @@ void pack_qu4b32sf16z8_qi4b32sf16_verify(skl_test_t *t) {
                                                     : (uint8_t)(packed >> 4U);
         const int8_t actual =
             (int8_t)(nibble < 8 ? (int)nibble : (int)nibble - 16);
-        const int8_t expected =
-            col < h->n ? expected_quantized_weight(
-                             h->ctx.src, h->ctx.src_cs1_bytes, col, kk)
-                       : 0;
+        int8_t expected = 0;
+        if (col < h->n) {
+          expected = expected_quantized_weight(h->ctx.src, h->ctx.src_cs1_bytes,
+                                               col, kk);
+        }
         if (actual != expected) {
           SKL_TEST_LOG(t, SKL_TEST_LOG_ERROR,
                        "quant mismatch panel=%zu local_n=%zu k=%zu: %d != %d\n",

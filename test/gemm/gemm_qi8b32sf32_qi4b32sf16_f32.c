@@ -183,7 +183,11 @@ void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_init(skl_test_t *t) {
           memcpy(block + GEMM_QBLOCK_LEN, &d, sizeof(d));
           for (size_t i = 0; i < GEMM_QBLOCK_LEN; ++i) {
             if (h->boundaries) {
-              block[i] = (row + kb) % 2 == 0 ? (int8_t)-128 : (int8_t)127;
+              if ((row + kb) % 2 == 0) {
+                block[i] = -128;
+              } else {
+                block[i] = 127;
+              }
             } else {
               block[i] =
                   (int8_t)((int)((17 * i + 29 * row + 13 * kb) % 256) - 128);
