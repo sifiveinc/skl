@@ -8,6 +8,7 @@
 #include "skl-common.h"
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 
 #if defined(__cplusplus)
 extern "C" {
@@ -43,6 +44,45 @@ void skl_gemm_a1b01_qi8b32sf32p1x32st_qi4b32sf16cp8x1cstp4xe8m1cnich_f32_ref(
     size_t m, size_t n, size_t k, size_t n0, const void *SKL_RESTRICT a,
     size_t rsa1_bytes, const void *SKL_RESTRICT b, size_t csb2_bytes,
     float *SKL_RESTRICT c, size_t rsc, bool accum);
+
+/**
+ * @brief Generic reference implementation for blockwise quantized GEMM.
+ *
+ * A is laid out as [m1 x k1] blocks of [m0 x k0] quantized values. Each A
+ * block has one FP32 scale located according to `a_scale_location`. For tail
+ * scales, its offset is `a_scale_offset_bytes`; for head scales, the scale is
+ * at the block start and the quantized data follows it.
+ * B is laid out as [k1 x n1] blocks of [kb1 x n0] blocks of [kb0 x 1]
+ * quantized values, with n0 FP16 scales located according to
+ * `b_scale_location`. For tail scales, their offset is
+ * `b_scale_offset_bytes`; for head scales, they precede the quantized data.
+ * The B zero level is selected by `nibble_layout`.
+ *
+ * A and B strides are in bytes because their layouts contain packed values and
+ * scale metadata. C strides are in float elements.
+ */
+typedef enum {
+  SKL_QI4_NIBBLE_NICH,
+  SKL_QI4_NIBBLE_NIRH,
+} skl_qi4_nibble_layout_t;
+
+typedef enum {
+  SKL_QSCALE_HEAD,
+  SKL_QSCALE_TAIL,
+} skl_qscale_location_t;
+
+void skl_gemm_qi8b32sf32_qi4b32sf16_f32_ref(
+    size_t m, size_t n, size_t k, size_t m0, size_t n0, size_t k0,
+    size_t m1, size_t n1, size_t k1, size_t kb0, size_t kb1,
+    const void *SKL_RESTRICT a, size_t rsa0_bytes, size_t csa0_bytes,
+    size_t rsa1_bytes, size_t csa1_bytes, size_t a_scale_offset_bytes,
+    skl_qscale_location_t a_scale_location,
+    const void *SKL_RESTRICT b, size_t rsb0_bytes, size_t csb0_bytes,
+    size_t rsb1_bytes, size_t csb1_bytes, size_t rsb2_bytes,
+    size_t csb2_bytes, size_t b_scale_offset_bytes,
+    skl_qscale_location_t b_scale_location,
+    float *SKL_RESTRICT c, size_t rsc0, size_t csc0, size_t rsc1,
+    size_t csc1, bool accum, skl_qi4_nibble_layout_t nibble_layout);
 
 #if defined(__cplusplus)
 } // extern "C"

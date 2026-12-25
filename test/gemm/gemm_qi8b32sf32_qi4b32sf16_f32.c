@@ -35,6 +35,23 @@ static bool same_f32(float actual, float expected) {
   return actual == expected || (actual == 0.0f && expected == 0.0f);
 }
 
+static void run_generic_reference(
+    const gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_t *h, size_t k,
+    const void *a, const void *b, float *c, bool accum) {
+  const size_t k0 = GEMM_QBLOCK_LEN;
+  const size_t kb0 = 4;
+  const size_t kb1 = k0 / kb0;
+  const size_t a_record_bytes = GEMM_A_RECORD_BYTES;
+  const size_t b_record_bytes = GEMM_B_BYTES_PER_COL * h->n0;
+
+  skl_gemm_qi8b32sf32_qi4b32sf16_f32_ref(
+      h->m, h->n, k, 1, h->n0, k0, h->m, h->ctx.panels, k / k0, kb0, kb1,
+      a, 0, 1, h->ctx.rsa1_bytes, a_record_bytes, k0, SKL_QSCALE_TAIL, b,
+      1, 0, kb0 * (h->n0 / 2), kb0, b_record_bytes, h->ctx.csb2_bytes,
+      (k0 / 2) * h->n0, SKL_QSCALE_TAIL, c, 0, 1, h->ctx.rsc, h->n0, accum,
+      SKL_QI4_NIBBLE_NICH);
+}
+
 void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_init(skl_test_t *t) {
   gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_t *h =
       (gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_t *)t->harness;
@@ -215,18 +232,17 @@ void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_verify(skl_test_t *t) {
 
   // Compute reference result (matching K-tiling boundaries if configured)
   if (h->k_tile == 0 || h->k == 0) {
-    skl_gemm_a1b01_qi8b32sf32p1x32st_qi4b32sf16cp8x1cstp4xe8m1cnich_f32_ref(
-        h->m, h->n, h->k, h->n0, h->ctx.a, h->ctx.rsa1_bytes, h->ctx.b,
-        h->ctx.csb2_bytes, h->ctx.ref_c, h->ctx.rsc, h->accum);
+    run_generic_reference(h, h->k, h->ctx.a, h->ctx.b, h->ctx.ref_c,
+                          h->accum);
   } else {
     for (size_t k0 = 0; k0 < h->k; k0 += h->k_tile) {
       const size_t k_rem = h->k - k0;
       const size_t kt = k_rem < h->k_tile ? k_rem : h->k_tile;
       const size_t kb = k0 / GEMM_QBLOCK_LEN;
-      skl_gemm_a1b01_qi8b32sf32p1x32st_qi4b32sf16cp8x1cstp4xe8m1cnich_f32_ref(
-          h->m, h->n, kt, h->n0, h->ctx.a + kb * GEMM_A_RECORD_BYTES,
-          h->ctx.rsa1_bytes, h->ctx.b + kb * GEMM_B_BYTES_PER_COL * h->n0,
-          h->ctx.csb2_bytes, h->ctx.ref_c, h->ctx.rsc, h->accum || k0 > 0);
+      run_generic_reference(
+          h, kt, h->ctx.a + kb * GEMM_A_RECORD_BYTES,
+          h->ctx.b + kb * GEMM_B_BYTES_PER_COL * h->n0, h->ctx.ref_c,
+          h->accum || k0 > 0);
     }
   }
 
