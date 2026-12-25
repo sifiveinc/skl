@@ -10,6 +10,7 @@
 
 #pragma once
 
+#include "skl-ref.h"
 #include "skl-test-driver.h"
 #include <stdbool.h>
 #include <stddef.h>
@@ -24,7 +25,14 @@ typedef struct {
   size_t m;
   size_t n;
   size_t k;
+  size_t m0;
   size_t n0;
+  size_t k0;
+  size_t kb0;
+  size_t kb1;
+  skl_qscale_location_t a_scale_location;
+  skl_qscale_location_t b_scale_location;
+  skl_qi4_nibble_layout_t nibble_layout;
   size_t a_pad_bytes;
   size_t b_pad_bytes;
   size_t a_offset_bytes;
@@ -40,12 +48,26 @@ typedef struct {
 
   // Derived parameters & buffers (private to the test harness)
   struct {
-    size_t kb_count;
-    size_t panels;
-    size_t src_cs1_bytes;
+    size_t m1;
+    size_t n1;
+    size_t k1;
+    size_t rsa0_bytes;
+    size_t csa0_bytes;
     size_t rsa1_bytes;
+    size_t csa1_bytes;
+    size_t a_scale_offset_bytes;
+    size_t rsb0_bytes;
+    size_t csb0_bytes;
+    size_t rsb1_bytes;
+    size_t csb1_bytes;
+    size_t rsb2_bytes;
     size_t csb2_bytes;
+    size_t b_scale_offset_bytes;
+    size_t rsc0;
+    size_t csc0;
+    size_t csc1;
     size_t rsc;
+    size_t src_cs1_bytes;
     size_t c_total_elems;
     uint8_t *weights;
     uint8_t *a_raw;
@@ -59,7 +81,11 @@ typedef struct {
   } ctx;
 } gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_t;
 
-#define GEMM_A1B01_QI8B32SF32_QI4B32SF16_F32_DEFAULTS .c_pad = 3, .c_guard = 4
+#define GEMM_A1B01_QI8B32SF32_QI4B32SF16_F32_DEFAULTS \
+  .m0 = 1, .k0 = 32, .kb0 = 4, .kb1 = 8, \
+  .a_scale_location = SKL_QSCALE_TAIL, \
+  .b_scale_location = SKL_QSCALE_TAIL, \
+  .nibble_layout = SKL_QI4_NIBBLE_NICH, .c_pad = 3, .c_guard = 4
 
 void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_init(skl_test_t *t);
 void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_verify(skl_test_t *t);

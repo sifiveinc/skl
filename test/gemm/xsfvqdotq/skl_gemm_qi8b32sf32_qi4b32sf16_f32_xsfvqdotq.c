@@ -190,8 +190,8 @@ static void execute(skl_test_t *t) {
 
   // Branch 1: External N-panel slicing (multi-threaded caller pattern),
   // invoking the kernel one n0-column panel at a time into disjoint C slices.
-  if (h->n_panel_slice && h->ctx.panels > 0) {
-    for (size_t p = 0; p < h->ctx.panels; ++p) {
+  if (h->n_panel_slice && h->ctx.n1 > 0) {
+    for (size_t p = 0; p < h->ctx.n1; ++p) {
       const size_t n_begin = p * h->n0;
       const size_t n_rem = h->n - n_begin;
       const size_t n_slice = n_rem < h->n0 ? n_rem : h->n0;
