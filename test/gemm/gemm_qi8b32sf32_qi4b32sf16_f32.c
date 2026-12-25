@@ -76,8 +76,9 @@ void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_init(skl_test_t *t) {
   SKL_TEST_REQUIRE(
       t, init_status,
       skl_layout_qi4b32sf16cp8x1cstp4xe8m1cnich(h->k, h->n, h->n0, &b_layout));
-  if (h->k_tile > 0) {
-    SKL_TEST_REQUIRE(t, init_status, h->k_tile % GEMM_QBLOCK_LEN == 0);
+  if (h->scenario.k_tile > 0) {
+    SKL_TEST_REQUIRE(t, init_status,
+                     h->scenario.k_tile % GEMM_QBLOCK_LEN == 0);
   }
   if (t->status.init_status != SKL_TEST_PASS) {
     return;
@@ -151,7 +152,7 @@ void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_init(skl_test_t *t) {
   static const float scales[] = {0.0f, -0.0f,  0.125f,  -0.375f,
                                  1.5f, -2.25f, 0.03125f};
 
-  if (!h->null_ab && h->m > 0 && h->n > 0 && h->k > 0) {
+  if (!h->scenario.null_ab && h->m > 0 && h->n > 0 && h->k > 0) {
     const size_t weights_bytes = h->n * h->ctx.src_cs1_bytes;
     const size_t a_bytes = h->m * h->ctx.rsa1_bytes;
     const size_t b_bytes = h->ctx.n1 * h->ctx.csb2_bytes;
@@ -179,12 +180,12 @@ void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_init(skl_test_t *t) {
       for (size_t kb = 0; kb < h->k / h->k0; ++kb) {
         uint8_t *rec = h->ctx.weights + col * h->ctx.src_cs1_bytes +
                        kb * GEMM_W_RECORD_BYTES;
-        const _Float16 d = h->boundaries
+        const _Float16 d = h->scenario.boundaries
                                ? (_Float16)scales[2 + (col + 3 * kb) % 5]
                                : (_Float16)scales[(col + 3 * kb) % 7];
         memcpy(rec, &d, sizeof(d));
         for (size_t i = 0; i < GEMM_W_QUANTS_BYTES; ++i) {
-          if (h->boundaries) {
+          if (h->scenario.boundaries) {
             rec[GEMM_W_SCALE_BYTES + i] = (uint8_t)((col_pat & 15U) * 0x11U);
           } else {
             const unsigned lo = (col_pat + 3 * i + 5 * kb) & 15U;
@@ -199,7 +200,7 @@ void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_init(skl_test_t *t) {
         h->k, h->n, h->n0, h->ctx.weights, h->ctx.src_cs1_bytes, h->ctx.b,
         h->ctx.csb2_bytes);
 
-    if (!h->direct_q8_input) {
+    if (!h->scenario.direct_q8_input) {
       float *src_f32 = (float *)malloc(h->m * h->k * sizeof(float));
       SKL_TEST_REQUIRE(t, init_status, src_f32 != NULL);
       if (src_f32 == NULL) {
@@ -228,7 +229,7 @@ void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_init(skl_test_t *t) {
           const float d = (float)(_Float16)scales[(row + 2 * kb + 3) % 7];
           memcpy(block + GEMM_QBLOCK_LEN, &d, sizeof(d));
           for (size_t i = 0; i < GEMM_QBLOCK_LEN; ++i) {
-            if (h->boundaries) {
+            if (h->scenario.boundaries) {
               if ((row + kb) % 2 == 0) {
                 block[i] = -128;
               } else {
@@ -260,13 +261,14 @@ void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_verify(skl_test_t *t) {
       (const gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_t *)t->harness;
 
   // Compute reference result (matching K-tiling boundaries if configured)
-  if (h->k_tile == 0 || h->k == 0) {
+  if (h->scenario.k_tile == 0 || h->k == 0) {
     run_generic_reference(h, h->k, h->ctx.a, h->ctx.b, h->ctx.ref_c,
                           h->accum);
   } else {
-    for (size_t k0 = 0; k0 < h->k; k0 += h->k_tile) {
+    for (size_t k0 = 0; k0 < h->k; k0 += h->scenario.k_tile) {
       const size_t k_rem = h->k - k0;
-      const size_t kt = k_rem < h->k_tile ? k_rem : h->k_tile;
+      const size_t kt = k_rem < h->scenario.k_tile ? k_rem
+                                                   : h->scenario.k_tile;
       const size_t kb = k0 / h->k0;
       run_generic_reference(
           h, kt, h->ctx.a + kb * (h->k0 + sizeof(float)),
@@ -289,7 +291,8 @@ void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_verify(skl_test_t *t) {
 
   // For full-K non-empty cases, independently verify against original Q4_0
   // weights (bypassing packed B layout) to catch any layout discrepancy.
-  if (h->k_tile == 0 && !h->accum && h->ctx.weights != NULL && h->m > 0 &&
+  if (h->scenario.k_tile == 0 && !h->accum && h->ctx.weights != NULL &&
+      h->m > 0 &&
       h->n > 0 && h->k > 0) {
     const int8_t *a_i8 = (const int8_t *)h->ctx.a;
     for (size_t row = 0; row < h->m; ++row) {
@@ -339,8 +342,9 @@ void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_test_report(skl_test_t *t) {
   SKL_TEST_LOG(t, SKL_TEST_LOG_INFO,
                "Accum: %d, DirectQ8: %d, Bounds: %d, KTile: %zu, "
                "NPanelSlice: %d\n",
-               (int)h->accum, (int)h->direct_q8_input, (int)h->boundaries,
-               h->k_tile, (int)h->n_panel_slice);
+               (int)h->accum, (int)h->scenario.direct_q8_input,
+               (int)h->scenario.boundaries, h->scenario.k_tile,
+               (int)h->scenario.n_panel_slice);
 }
 
 void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_benchmark_report(skl_test_t *t) {

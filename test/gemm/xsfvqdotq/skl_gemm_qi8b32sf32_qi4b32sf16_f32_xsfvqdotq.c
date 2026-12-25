@@ -80,10 +80,10 @@ static gemm_vqdot_case_t cases[] = {
 
 #ifdef SKL_ENABLE_TESTS
     /* Zero-dim and k == 0 edge cases (NULL a/b, NaN/Inf overwrite when accum=false) */
-    {{TEST, .m = 4, .k = 0,  .accum = false, .null_ab = true}, N_N0_PLUS_3},
-    {{TEST, .m = 4, .k = 0,  .accum = true,  .null_ab = true}, N_N0_PLUS_3},
-    {{TEST, .m = 0, .k = 32, .accum = false, .null_ab = true}, N_N0_PLUS_3},
-    {{TEST, .m = 4, .n = 0,  .k = 32, .accum = false, .null_ab = true}, N_LITERAL},
+    {{TEST, .m = 4, .k = 0,  .accum = false, .scenario = {.null_ab = true}}, N_N0_PLUS_3},
+    {{TEST, .m = 4, .k = 0,  .accum = true,  .scenario = {.null_ab = true}}, N_N0_PLUS_3},
+    {{TEST, .m = 0, .k = 32, .accum = false, .scenario = {.null_ab = true}}, N_N0_PLUS_3},
+    {{TEST, .m = 4, .n = 0,  .k = 32, .accum = false, .scenario = {.null_ab = true}}, N_LITERAL},
 
     /* Register tiling paths m = 1 (GEMV), 2 (2xm4), 3 (3xm4), 4 (3+1), 5 (3+2), 7 (3+3+1)
      * across all N panel boundaries and K multiples (both FP32-quantized and direct Q8) */
@@ -103,20 +103,20 @@ static gemm_vqdot_case_t cases[] = {
     {{TEST, .m = 7, .k = 96},          N_2N0_PLUS_3},
 
     /* Direct full-range [-128, 127] Q8 activations across m paths and N boundaries */
-    {{TEST, .m = 1, .n = 1, .k = 64,  .direct_q8_input = true}, N_LITERAL},
-    {{TEST, .m = 1, .k = 96,          .direct_q8_input = true}, N_HALF_N0},
-    {{TEST, .m = 2, .k = 64,          .direct_q8_input = true}, N_HALF_N0_MINUS_1},
-    {{TEST, .m = 2, .k = 96,          .direct_q8_input = true}, N_N0_PLUS_1},
-    {{TEST, .m = 3, .k = 64,          .direct_q8_input = true}, N_N0},
-    {{TEST, .m = 4, .k = 96,          .direct_q8_input = true}, N_N0_MINUS_1},
-    {{TEST, .m = 5, .k = 64,          .direct_q8_input = true}, N_2N0_PLUS_3},
-    {{TEST, .m = 7, .k = 256,         .direct_q8_input = true}, N_HALF_N0_PLUS_1},
+    {{TEST, .m = 1, .n = 1, .k = 64,  .scenario = {.direct_q8_input = true}}, N_LITERAL},
+    {{TEST, .m = 1, .k = 96,          .scenario = {.direct_q8_input = true}}, N_HALF_N0},
+    {{TEST, .m = 2, .k = 64,          .scenario = {.direct_q8_input = true}}, N_HALF_N0_MINUS_1},
+    {{TEST, .m = 2, .k = 96,          .scenario = {.direct_q8_input = true}}, N_N0_PLUS_1},
+    {{TEST, .m = 3, .k = 64,          .scenario = {.direct_q8_input = true}}, N_N0},
+    {{TEST, .m = 4, .k = 96,          .scenario = {.direct_q8_input = true}}, N_N0_MINUS_1},
+    {{TEST, .m = 5, .k = 64,          .scenario = {.direct_q8_input = true}}, N_2N0_PLUS_3},
+    {{TEST, .m = 7, .k = 256,         .scenario = {.direct_q8_input = true}}, N_HALF_N0_PLUS_1},
 
     /* Extreme boundary values (-128/+127 activations, all nibble levels) */
-    {{TEST, .m = 1, .k = 256, .boundaries = true, .direct_q8_input = true}, N_2N0},
-    {{TEST, .m = 2, .k = 256, .boundaries = true, .direct_q8_input = true}, N_2N0},
-    {{TEST, .m = 3, .k = 256, .boundaries = true, .direct_q8_input = true}, N_2N0},
-    {{TEST, .m = 5, .k = 256, .boundaries = true, .direct_q8_input = true}, N_2N0},
+    {{TEST, .m = 1, .k = 256, .scenario = {.boundaries = true, .direct_q8_input = true}}, N_2N0},
+    {{TEST, .m = 2, .k = 256, .scenario = {.boundaries = true, .direct_q8_input = true}}, N_2N0},
+    {{TEST, .m = 3, .k = 256, .scenario = {.boundaries = true, .direct_q8_input = true}}, N_2N0},
+    {{TEST, .m = 5, .k = 256, .scenario = {.boundaries = true, .direct_q8_input = true}}, N_2N0},
 
     /* Non-dense strides on A, B, C with accum=false and accum=true */
     {{TEST, .m = 1, .k = 128, .a_pad_bytes = 16, .b_pad_bytes = 32, .accum = false}, N_N0_PLUS_5},
@@ -124,43 +124,43 @@ static gemm_vqdot_case_t cases[] = {
     {{TEST, .m = 3, .k = 128, .a_pad_bytes = 16, .b_pad_bytes = 32, .accum = false}, N_N0_PLUS_5},
     {{TEST, .m = 5, .k = 128, .a_pad_bytes = 16, .b_pad_bytes = 32, .accum = false}, N_N0_PLUS_5},
     {{TEST, .m = 1, .k = 128, .a_pad_bytes = 16, .b_pad_bytes = 32, .accum = true,
-      .direct_q8_input = true}, N_N0_PLUS_5},
+      .scenario = {.direct_q8_input = true}}, N_N0_PLUS_5},
     {{TEST, .m = 2, .k = 128, .a_pad_bytes = 16, .b_pad_bytes = 32, .accum = true,
-      .direct_q8_input = true}, N_N0_PLUS_5},
+      .scenario = {.direct_q8_input = true}}, N_N0_PLUS_5},
     {{TEST, .m = 3, .k = 128, .a_pad_bytes = 16, .b_pad_bytes = 32, .accum = true,
-      .direct_q8_input = true}, N_N0_PLUS_5},
+      .scenario = {.direct_q8_input = true}}, N_N0_PLUS_5},
     {{TEST, .m = 5, .k = 128, .a_pad_bytes = 16, .b_pad_bytes = 32, .accum = true,
-      .direct_q8_input = true}, N_N0_PLUS_5},
+      .scenario = {.direct_q8_input = true}}, N_N0_PLUS_5},
 
     /* External K-tiling (k_tile = 64 with accum=false, k_tile = 32 with accum=true) */
     {{TEST, .m = 1, .k = 160, .a_pad_bytes = 12, .b_pad_bytes = 24, .accum = false,
-      .k_tile = 64}, N_2N0_PLUS_1},
+      .scenario = {.k_tile = 64}}, N_2N0_PLUS_1},
     {{TEST, .m = 2, .k = 160, .a_pad_bytes = 12, .b_pad_bytes = 24, .accum = false,
-      .k_tile = 64}, N_2N0_PLUS_1},
+      .scenario = {.k_tile = 64}}, N_2N0_PLUS_1},
     {{TEST, .m = 3, .k = 160, .a_pad_bytes = 12, .b_pad_bytes = 24, .accum = false,
-      .k_tile = 64}, N_2N0_PLUS_1},
+      .scenario = {.k_tile = 64}}, N_2N0_PLUS_1},
     {{TEST, .m = 5, .k = 160, .a_pad_bytes = 12, .b_pad_bytes = 24, .accum = false,
-      .k_tile = 64}, N_2N0_PLUS_1},
+      .scenario = {.k_tile = 64}}, N_2N0_PLUS_1},
     {{TEST, .m = 1, .k = 160, .a_pad_bytes = 12, .b_pad_bytes = 24, .accum = true,
-      .direct_q8_input = true, .k_tile = 32}, N_2N0_PLUS_1},
+      .scenario = {.direct_q8_input = true, .k_tile = 32}}, N_2N0_PLUS_1},
     {{TEST, .m = 2, .k = 160, .a_pad_bytes = 12, .b_pad_bytes = 24, .accum = true,
-      .direct_q8_input = true, .k_tile = 32}, N_2N0_PLUS_1},
+      .scenario = {.direct_q8_input = true, .k_tile = 32}}, N_2N0_PLUS_1},
     {{TEST, .m = 3, .k = 160, .a_pad_bytes = 12, .b_pad_bytes = 24, .accum = true,
-      .direct_q8_input = true, .k_tile = 32}, N_2N0_PLUS_1},
+      .scenario = {.direct_q8_input = true, .k_tile = 32}}, N_2N0_PLUS_1},
     {{TEST, .m = 5, .k = 160, .a_pad_bytes = 12, .b_pad_bytes = 24, .accum = true,
-      .direct_q8_input = true, .k_tile = 32}, N_2N0_PLUS_1},
+      .scenario = {.direct_q8_input = true, .k_tile = 32}}, N_2N0_PLUS_1},
 
     /* External N-panel slicing (multi-threading pattern) */
-    {{TEST, .m = 1, .k = 96, .n_panel_slice = true}, N_2N0_PLUS_3},
-    {{TEST, .m = 2, .k = 96, .n_panel_slice = true}, N_2N0_PLUS_3},
-    {{TEST, .m = 3, .k = 96, .n_panel_slice = true}, N_2N0_PLUS_3},
+    {{TEST, .m = 1, .k = 96, .scenario = {.n_panel_slice = true}}, N_2N0_PLUS_3},
+    {{TEST, .m = 2, .k = 96, .scenario = {.n_panel_slice = true}}, N_2N0_PLUS_3},
+    {{TEST, .m = 3, .k = 96, .scenario = {.n_panel_slice = true}}, N_2N0_PLUS_3},
     {{TEST, .m = 5, .k = 96, .a_pad_bytes = 16, .b_pad_bytes = 32,
-      .direct_q8_input = true, .n_panel_slice = true}, N_2N0_PLUS_3},
+      .scenario = {.direct_q8_input = true, .n_panel_slice = true}}, N_2N0_PLUS_3},
 
     /* Unaligned A/B pointers and strides fallback */
     {{TEST, .m = 1, .k = 96, .a_offset_bytes = 1, .accum = false}, N_N0_PLUS_5},
     {{TEST, .m = 5, .k = 96, .a_offset_bytes = 1, .accum = true,
-      .direct_q8_input = true}, N_N0_PLUS_5},
+      .scenario = {.direct_q8_input = true}}, N_N0_PLUS_5},
     {{TEST, .m = 5, .k = 96, .a_offset_bytes = 2, .accum = false}, N_N0_PLUS_5},
     {{TEST, .m = 5, .k = 96, .a_offset_bytes = 3, .accum = false}, N_N0_PLUS_5},
     {{TEST, .m = 5, .k = 96, .a_pad_bytes = 1, .accum = false}, N_N0_PLUS_5},
@@ -168,12 +168,12 @@ static gemm_vqdot_case_t cases[] = {
     {{TEST, .m = 1, .k = 96, .b_offset_bytes = 1, .accum = false}, N_N0_PLUS_5},
     {{TEST, .m = 5, .k = 96, .b_offset_bytes = 2, .accum = false}, N_N0_PLUS_5},
     {{TEST, .m = 5, .k = 96, .b_offset_bytes = 1, .accum = true,
-      .direct_q8_input = true}, N_2N0_PLUS_3},
+      .scenario = {.direct_q8_input = true}}, N_2N0_PLUS_3},
     {{TEST, .m = 5, .k = 96, .b_pad_bytes = 1, .accum = false}, N_2N0_PLUS_3},
     {{TEST, .m = 5, .k = 96, .b_pad_bytes = 2, .accum = true}, N_2N0_PLUS_3},
     {{TEST, .m = 5, .k = 96, .a_offset_bytes = 1, .b_offset_bytes = 1,
       .a_pad_bytes = 3, .b_pad_bytes = 1, .accum = true,
-      .direct_q8_input = true}, N_2N0_PLUS_3},
+      .scenario = {.direct_q8_input = true}}, N_2N0_PLUS_3},
 #endif // SKL_ENABLE_TESTS
 };
 // clang-format on
@@ -190,7 +190,7 @@ static void execute(skl_test_t *t) {
 
   // Branch 1: External N-panel slicing (multi-threaded caller pattern),
   // invoking the kernel one n0-column panel at a time into disjoint C slices.
-  if (h->n_panel_slice && h->ctx.n1 > 0) {
+  if (h->scenario.n_panel_slice && h->ctx.n1 > 0) {
     for (size_t p = 0; p < h->ctx.n1; ++p) {
       const size_t n_begin = p * h->n0;
       const size_t n_rem = h->n - n_begin;
@@ -205,13 +205,14 @@ static void execute(skl_test_t *t) {
 
   // Branch 2: External K-tiling (cache-blocking pattern), stepping along K in
   // k_tile chunks and accumulating subsequent tiles into C with accum = true.
-  if (h->k_tile > 0 && h->k > 0) {
+  if (h->scenario.k_tile > 0 && h->k > 0) {
     const size_t qblock_len = 32;
     const size_t a_record_bytes = qblock_len + sizeof(float);
     const size_t b_bytes_per_col = qblock_len / 2 + sizeof(uint16_t);
-    for (size_t k0 = 0; k0 < h->k; k0 += h->k_tile) {
+    for (size_t k0 = 0; k0 < h->k; k0 += h->scenario.k_tile) {
       const size_t k_rem = h->k - k0;
-      const size_t kt = k_rem < h->k_tile ? k_rem : h->k_tile;
+      const size_t kt = k_rem < h->scenario.k_tile ? k_rem
+                                                   : h->scenario.k_tile;
       const size_t kb = k0 / qblock_len;
       skl_gemm_a1b01_qi8b32sf32p1x32st_qi4b32sf16cp8x1cstp4xe8m1cnich_f32_xsfvqdotq(
           h->m, h->n, kt, h->ctx.a + kb * a_record_bytes, h->ctx.rsa1_bytes,

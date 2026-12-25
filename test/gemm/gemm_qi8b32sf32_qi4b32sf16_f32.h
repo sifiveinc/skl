@@ -33,18 +33,27 @@ typedef struct {
   skl_qscale_location_t a_scale_location;
   skl_qscale_location_t b_scale_location;
   skl_qi4_nibble_layout_t nibble_layout;
+  bool accum;
+
+  // Extra bytes added to the A row and B panel strides.
   size_t a_pad_bytes;
   size_t b_pad_bytes;
+  // Prefix offsets from the raw allocations to the active A and B buffers.
   size_t a_offset_bytes;
   size_t b_offset_bytes;
+  // Extra elements at the end of each C row and sentinel elements before and
+  // after the active C allocation. The active C pointer is offset by
+  // c_guard, and the sentinels detect out-of-bounds writes.
   size_t c_pad;
   size_t c_guard;
-  bool accum;
-  bool boundaries;
-  bool direct_q8_input;
-  size_t k_tile;
-  bool n_panel_slice;
-  bool null_ab;
+
+  struct {
+    bool boundaries;
+    bool direct_q8_input;
+    size_t k_tile;
+    bool n_panel_slice;
+    bool null_ab;
+  } scenario;
 
   // Derived parameters & buffers (private to the test harness)
   struct {
