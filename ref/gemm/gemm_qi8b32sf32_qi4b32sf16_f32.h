@@ -49,9 +49,10 @@ void skl_gemm_a1b01_qi8b32sf32p1x32st_qi4b32sf16cp8x1cstp4xe8m1cnich_f32_ref(
  * @brief Generic reference implementation for blockwise quantized GEMM.
  *
  * A is laid out as [m1 x k1] blocks of [m0 x k0] quantized values. Each A
- * block has one FP32 scale located according to `a_scale_location`. For tail
- * scales, its offset is `a_scale_offset_bytes`; for head scales, the scale is
- * at the block start and the quantized data follows it.
+ * block has m0 FP32 scale values, one per row, located according to
+ * `a_scale_location`. For tail scales, their offset is
+ * `a_scale_offset_bytes`; for head scales, the scale array is at the block
+ * start and the quantized data follows it.
  * B is laid out as [k1 x n1] blocks of [kb1 x n0] blocks of [kb0 x 1]
  * quantized values, with n0 FP16 scales located according to
  * `b_scale_location`. For tail scales, their offset is

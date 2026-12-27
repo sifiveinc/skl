@@ -143,13 +143,16 @@ SKL_FUNC void skl_gemm_qi8b32sf32_qi4b32sf16_f32_ref(
             const uint8_t *const a_block =
                 a_ptr + i1 * rsa1_bytes + kk1 * csa1_bytes;
             const uint8_t *const b_k_block = b_block + kk1 * rsb2_bytes;
-            float a_scale;
             const size_t a_quant_offset =
-                a_scale_location == SKL_QSCALE_HEAD ? sizeof(float) : 0;
+                a_scale_location == SKL_QSCALE_HEAD
+                    ? m0 * sizeof(float)
+                    : 0;
             const size_t a_scale_offset =
                 a_scale_location == SKL_QSCALE_HEAD ? 0
                                                      : a_scale_offset_bytes;
-            skl_memcpy(&a_scale, a_block + a_scale_offset,
+            float a_scale;
+            skl_memcpy(&a_scale,
+                       a_block + a_scale_offset + i0 * sizeof(a_scale),
                        sizeof(a_scale));
 
             const size_t b_quant_offset =
