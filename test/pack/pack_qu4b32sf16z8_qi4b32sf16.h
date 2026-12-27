@@ -29,12 +29,15 @@ typedef struct {
   // Configurable parameters
   size_t k;
   size_t n;
+  size_t src_n0;
   size_t k0;
-  size_t n0;
-  size_t kb0;
-  size_t kb1;
-  skl_qscale_location_t b_scale_location;
-  skl_qi4_nibble_layout_t b_nibble_layout;
+  size_t dst_n0;
+  size_t kd0;
+  size_t kd1;
+  skl_qscale_location_t src_scale_location;
+  skl_qi4_nibble_layout_t src_nibble_layout;
+  skl_qscale_location_t dst_scale_location;
+  skl_qi4_nibble_layout_t dst_nibble_layout;
 
   // Input/output perturbations.
   size_t src_pad_bytes;
@@ -51,16 +54,19 @@ typedef struct {
   // Derived parameters & buffers (private to the test harness)
   struct {
     size_t k1;
-    size_t n1;
+    size_t dst_n1;
     size_t record_bytes;
     size_t dense_panel_bytes;
+    size_t src_rs0_bytes;
+    size_t src_cs0_bytes;
+    size_t src_rs1_bytes;
     size_t src_cs1_bytes;
-    size_t rsb0_bytes;
-    size_t csb0_bytes;
-    size_t rsb1_bytes;
-    size_t csb1_bytes;
-    size_t rsb2_bytes;
-    size_t csb2_bytes;
+    size_t dst_rs0_bytes;
+    size_t dst_cs0_bytes;
+    size_t dst_rs1_bytes;
+    size_t dst_cs1_bytes;
+    size_t dst_rs2_bytes;
+    size_t dst_cs2_bytes;
     size_t src_total_bytes;
     size_t output_bytes;
     size_t dst_alloc_bytes;
@@ -74,8 +80,11 @@ typedef struct {
 } pack_qu4b32sf16z8_qi4b32sf16_t;
 
 #define PACK_QU4B32SF16Z8_QI4B32SF16_DEFAULTS                                  \
-  .k0 = 32, .kb0 = 4, .kb1 = 8, .b_scale_location = SKL_QSCALE_TAIL,           \
-  .b_nibble_layout = SKL_QI4_NIBBLE_NICH, .guard_bytes = 16
+  .src_n0 = 1, .k0 = 32, .kd0 = 4, .kd1 = 8,                                   \
+  .src_scale_location = SKL_QSCALE_HEAD,                                       \
+  .src_nibble_layout = SKL_QI4_NIBBLE_NIRH,                                    \
+  .dst_scale_location = SKL_QSCALE_TAIL,                                       \
+  .dst_nibble_layout = SKL_QI4_NIBBLE_NICH, .guard_bytes = 16
 
 void pack_qu4b32sf16z8_qi4b32sf16_init(skl_test_t *t);
 void pack_qu4b32sf16z8_qi4b32sf16_verify(skl_test_t *t);

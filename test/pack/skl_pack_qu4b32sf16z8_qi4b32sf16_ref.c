@@ -9,6 +9,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#define n0 dst_n0
+#define n1 dst_n1
+#define csb2_bytes dst_cs2_bytes
+
 #define TEST                                                                   \
   PACK_QU4B32SF16Z8_QI4B32SF16_DEFAULTS,                                       \
       .steps = {                                                               \
@@ -36,17 +40,17 @@ static void execute(skl_test_t *t);
 // clang-format off
 static pack_qu4b32sf16z8_qi4b32sf16_t tests[] = {
 #ifdef SKL_ENABLE_BENCHMARKS
-    {BENCH, .k = 256, .n = 64, .n0 = 16},
+    {BENCH, .k = 256, .n = 64, .dst_n0 = 16},
 #endif // SKL_ENABLE_BENCHMARKS
 
 #ifdef SKL_ENABLE_TESTS
     /* Zero dimensions */
-    {TEST, .k = 0,  .n = 16, .n0 = 16},
-    {TEST, .k = 32, .n = 0,  .n0 = 16},
-    {TEST, .k = 0,  .n = 0,  .n0 = 16},
+    {TEST, .k = 0,  .n = 16, .dst_n0 = 16},
+    {TEST, .k = 32, .n = 0,  .dst_n0 = 16},
+    {TEST, .k = 0,  .n = 0, .dst_n0 = 16},
 
     /* Multiple panel widths n0 = 2, 6, 8, 10, 16, 32 */
-    {TEST, .k = 32,  .n = 1,  .n0 = 2},
+    {TEST, .k = 32,  .n = 1,  .dst_n0 = 2},
     {TEST, .k = 64,  .n = 2,  .n0 = 2},
     {TEST, .k = 96,  .n = 3,  .n0 = 2,  .src_pad_bytes = 6, .dst_pad_bytes = 16},
     {TEST, .k = 32,  .n = 3,  .n0 = 6},

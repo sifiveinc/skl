@@ -10,6 +10,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#define n0 dst_n0
+#define n1 dst_n1
+#define csb2_bytes dst_cs2_bytes
+
 #if !defined(__riscv_zve32x)
 #error This file requires the Zve32x extension
 #endif
