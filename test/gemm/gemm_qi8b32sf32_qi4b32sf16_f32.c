@@ -46,9 +46,8 @@ static void run_generic_reference(
       h->ctx.rsa1_bytes, h->ctx.csa1_bytes, h->a_scale_location, b,
       h->ctx.rsb0_bytes, h->ctx.csb0_bytes, h->ctx.rsb1_bytes,
       h->ctx.csb1_bytes, h->ctx.rsb2_bytes, h->ctx.csb2_bytes,
-      h->b_scale_location, c,
-      h->ctx.rsc0, h->ctx.csc0, h->ctx.rsc, h->ctx.csc1, accum,
-      h->nibble_layout);
+      h->b_scale_location, h->nibble_layout, c, h->ctx.rsc0, h->ctx.csc0,
+      h->ctx.rsc, h->ctx.csc1, accum);
 }
 
 void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_init(skl_test_t *t) {

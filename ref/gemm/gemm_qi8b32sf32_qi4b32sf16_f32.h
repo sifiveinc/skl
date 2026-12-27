@@ -58,7 +58,7 @@ void skl_gemm_a1b01_qi8b32sf32p1x32st_qi4b32sf16cp8x1cstp4xe8m1cnich_f32_ref(
  * `b_scale_location`. For head scales, they precede the quantized data. For
  * tail scales, the scale array follows the quantized values immediately within
  * each block.
- * The B zero level is selected by `nibble_layout`.
+ * The B zero level is selected by `b_nibble_layout`.
  *
  * A and B strides are in bytes because their layouts contain packed values and
  * scale metadata. C strides are in float elements.
@@ -81,8 +81,8 @@ void skl_gemm_qi8b32sf32_qi4b32sf16_f32_ref(
     const void *SKL_RESTRICT b, size_t rsb0_bytes, size_t csb0_bytes,
     size_t rsb1_bytes, size_t csb1_bytes, size_t rsb2_bytes,
     size_t csb2_bytes, skl_qscale_location_t b_scale_location,
-    float *SKL_RESTRICT c, size_t rsc0, size_t csc0, size_t rsc1,
-    size_t csc1, bool accum, skl_qi4_nibble_layout_t nibble_layout);
+    skl_qi4_nibble_layout_t b_nibble_layout, float *SKL_RESTRICT c,
+    size_t rsc0, size_t csc0, size_t rsc1, size_t csc1, bool accum);
 
 #if defined(__cplusplus)
 } // extern "C"

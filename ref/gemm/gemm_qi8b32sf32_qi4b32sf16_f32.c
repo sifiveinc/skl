@@ -86,8 +86,8 @@ SKL_FUNC void skl_gemm_qi8b32sf32_qi4b32sf16_f32_ref(
     const void *SKL_RESTRICT b, size_t rsb0_bytes, size_t csb0_bytes,
     size_t rsb1_bytes, size_t csb1_bytes, size_t rsb2_bytes,
     size_t csb2_bytes, skl_qscale_location_t b_scale_location,
-    float *SKL_RESTRICT c, size_t rsc0, size_t csc0, size_t rsc1,
-    size_t csc1, bool accum, skl_qi4_nibble_layout_t nibble_layout) {
+    skl_qi4_nibble_layout_t b_nibble_layout, float *SKL_RESTRICT c,
+    size_t rsc0, size_t csc0, size_t rsc1, size_t csc1, bool accum) {
   if (m == 0 || n == 0) {
     return;
   }
@@ -110,7 +110,7 @@ SKL_FUNC void skl_gemm_qi8b32sf32_qi4b32sf16_f32_ref(
 
   if (m0 == 0 || k0 == 0 || kb0 == 0 || kb1 == 0 ||
       k0 != kb0 * kb1 || half_width == 0 ||
-      nibble_layout != SKL_QI4_NIBBLE_NICH ||
+      b_nibble_layout != SKL_QI4_NIBBLE_NICH ||
       (a_scale_location != SKL_QSCALE_HEAD &&
        a_scale_location != SKL_QSCALE_TAIL) ||
       (b_scale_location != SKL_QSCALE_HEAD &&
