@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include "ref/quant.h"
 #include "skl-common.h"
 #include <stdbool.h>
 #include <stddef.h>
@@ -70,11 +71,6 @@ typedef enum {
   // Reserved until the corresponding vectorized layout is verified.
   SKL_QI4_NIBBLE_NIRH,
 } skl_qi4_nibble_layout_t;
-
-typedef enum {
-  SKL_QSCALE_HEAD,
-  SKL_QSCALE_TAIL,
-} skl_qscale_location_t;
 
 void skl_gemm_qi8b32sf32_qi4b32sf16_f32_ref(
     size_t m, size_t n, size_t k, size_t m0, size_t n0, size_t k0, size_t m1,

@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MIT
 
 #include "gemm_qi8b32sf32_qi4b32sf16_f32.h"
+#include "ref/quant.h"
 #include "skl-common.h"
 #include <math.h>
 #include <stdbool.h>

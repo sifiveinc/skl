@@ -10,6 +10,7 @@
 
 #include "pack_f32_qi8b32sf32.h"
 #include "pack/skl_test_pack.h"
+#include "ref/quant.h"
 #include "skl-ref.h"
 #include "skl-test-driver.h"
 #include "skl-test-layout.h"
@@ -122,8 +123,10 @@ void pack_f32_qi8b32sf32p1x32st_verify(skl_test_t *t) {
   const pack_f32_qi8b32sf32p1x32st_t *h =
       (const pack_f32_qi8b32sf32p1x32st_t *)t->harness;
 
-  skl_pack_f32_qi8b32sf32p1x32st_ref(h->m, h->k, h->ctx.src, h->ctx.rs,
-                                     h->ctx.ref_dst, h->ctx.dst_rs1_bytes);
+  skl_pack_f32_qi8b32sf32_ref(
+      h->m, h->k, 1, PACK_Q8_BLOCK_LEN, h->m, h->ctx.kb_count, h->ctx.src,
+      h->ctx.rs, 1, h->ctx.ref_dst, 0, 1, h->ctx.dst_rs1_bytes,
+      PACK_Q8_RECORD_BYTES, SKL_QSCALE_TAIL);
 
   // Check guard bytes before and after output buffer
   const size_t front_guard = h->guard_bytes + h->dst_offset_bytes;
