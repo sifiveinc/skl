@@ -9,7 +9,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-SKL_FUNC void skl_pack_qu4b32sf16z8_qi4b32sf16_ref(
+SKL_FUNC void skl_pack_qu4sf16z8_qi4sf16_ref(
     size_t k, size_t n, size_t k0, size_t n0, size_t k1, size_t n1, size_t kb0,
     size_t kb1, const void *SKL_RESTRICT src, size_t src_cs1_bytes,
     void *SKL_RESTRICT dst, size_t rsb0_bytes, size_t csb0_bytes,

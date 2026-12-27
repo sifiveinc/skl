@@ -39,9 +39,10 @@ void skl_pack_f32_qi8b32sf32p1x32st_ref(size_t m, size_t k,
 /**
  * @brief Generic reference implementation for FP32 quantization and packing.
  *
- * The output is laid out as an `[m1 x k1]` grid of `[m0 x k0]` blocks. Each
- * block contains one FP32 scale per row and `m0 x k0` int8 values. Scales are
- * either at the block head or immediately after the quantized payload.
+ * The output is laid out as an `[m1 x k1]` grid of `[m0 x k0]` blocks. Here,
+ * `k0` is the logical K dimension of one output block. Each block contains
+ * one FP32 scale per row and `m0 x k0` int8 values. Scales are either at the
+ * block head or immediately after the quantized payload.
  *
  * @param m - Logical number of source rows.
  * @param k - Logical number of source columns.
@@ -61,13 +62,13 @@ void skl_pack_f32_qi8b32sf32p1x32st_ref(size_t m, size_t k,
  *
  * @note Input and output buffers must not overlap.
  */
-void skl_pack_f32_qi8b32sf32_ref(size_t m, size_t k, size_t m0, size_t k0,
-                                 size_t m1, size_t k1,
-                                 const float *SKL_RESTRICT src, size_t src_rs,
-                                 size_t src_cs, void *SKL_RESTRICT dst,
-                                 size_t dst_rs0_bytes, size_t dst_cs0_bytes,
-                                 size_t dst_rs1_bytes, size_t dst_cs1_bytes,
-                                 skl_qscale_location_t scale_location);
+void skl_pack_f32_qi8sf32_ref(size_t m, size_t k, size_t m0, size_t k0,
+                              size_t m1, size_t k1,
+                              const float *SKL_RESTRICT src, size_t src_rs,
+                              size_t src_cs, void *SKL_RESTRICT dst,
+                              size_t dst_rs0_bytes, size_t dst_cs0_bytes,
+                              size_t dst_rs1_bytes, size_t dst_cs1_bytes,
+                              skl_qscale_location_t scale_location);
 
 #if defined(__cplusplus)
 } // extern "C"

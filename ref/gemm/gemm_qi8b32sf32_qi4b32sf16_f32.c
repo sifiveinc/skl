@@ -79,7 +79,7 @@ skl_gemm_a1b01_qi8b32sf32p1x32st_qi4b32sf16cp8x1cstp4xe8m1cnich_f32_ref(
   }
 }
 
-SKL_FUNC void skl_gemm_qi8b32sf32_qi4b32sf16_f32_ref(
+SKL_FUNC void skl_gemm_qi8sf32_qi4sf16_f32_ref(
     size_t m, size_t n, size_t k, size_t m0, size_t n0, size_t k0, size_t m1,
     size_t n1, size_t k1, size_t kb0, size_t kb1, const void *SKL_RESTRICT a,
     size_t rsa0_bytes, size_t csa0_bytes, size_t rsa1_bytes, size_t csa1_bytes,

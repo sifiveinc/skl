@@ -169,7 +169,7 @@ void pack_qu4b32sf16z8_qi4b32sf16_verify(skl_test_t *t) {
 
   const size_t k1 = (h->k + h->k0 - 1) / h->k0;
   const size_t n1 = (h->n + h->n0 - 1) / h->n0;
-  skl_pack_qu4b32sf16z8_qi4b32sf16_ref(
+  skl_pack_qu4sf16z8_qi4sf16_ref(
       h->k, h->n, h->k0, h->n0, k1, n1, h->kb0, h->kb1, h->ctx.src,
       h->ctx.src_cs1_bytes, h->ctx.ref_dst, h->ctx.rsb0_bytes,
       h->ctx.csb0_bytes, h->ctx.rsb1_bytes, h->ctx.csb1_bytes,

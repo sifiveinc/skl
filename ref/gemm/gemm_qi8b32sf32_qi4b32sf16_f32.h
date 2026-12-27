@@ -49,8 +49,9 @@ void skl_gemm_a1b01_qi8b32sf32p1x32st_qi4b32sf16cp8x1cstp4xe8m1cnich_f32_ref(
 /**
  * @brief Generic reference implementation for blockwise quantized GEMM.
  *
- * A is laid out as [m1 x k1] blocks of [m0 x k0] quantized values. Each A
- * block has m0 FP32 scale values, one per row, located according to
+ * A is laid out as [m1 x k1] blocks of [m0 x k0] quantized values. Here, `k0`
+ * is the logical K dimension of one A block. Each A block has m0 FP32 scale
+ * values, one per row, located according to
  * `a_scale_location`. For head scales, the scale array is at the block start
  * and the quantized data follows it. For tail scales, the scale array follows
  * the quantized values immediately within each block.
@@ -66,7 +67,7 @@ void skl_gemm_a1b01_qi8b32sf32p1x32st_qi4b32sf16cp8x1cstp4xe8m1cnich_f32_ref(
  * A and B strides are in bytes because their layouts contain packed values and
  * scale metadata. C strides are in float elements.
  */
-void skl_gemm_qi8b32sf32_qi4b32sf16_f32_ref(
+void skl_gemm_qi8sf32_qi4sf16_f32_ref(
     size_t m, size_t n, size_t k, size_t m0, size_t n0, size_t k0, size_t m1,
     size_t n1, size_t k1, size_t kb0, size_t kb1, const void *SKL_RESTRICT a,
     size_t rsa0_bytes, size_t csa0_bytes, size_t rsa1_bytes, size_t csa1_bytes,

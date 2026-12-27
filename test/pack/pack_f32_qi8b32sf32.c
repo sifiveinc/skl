@@ -127,10 +127,10 @@ void pack_f32_qi8b32sf32_verify(skl_test_t *t) {
   const size_t m1 = (h->m + h->m0 - 1) / h->m0;
   const size_t k1 = (h->k + h->k0 - 1) / h->k0;
 
-  skl_pack_f32_qi8b32sf32_ref(h->m, h->k, h->m0, h->k0, m1, k1, h->ctx.src,
-                              h->ctx.rs, 1, h->ctx.ref_dst, h->dst_rs0_bytes,
-                              h->dst_cs0_bytes, h->ctx.dst_rs1_bytes,
-                              h->dst_cs1_bytes, h->scale_location);
+  skl_pack_f32_qi8sf32_ref(h->m, h->k, h->m0, h->k0, m1, k1, h->ctx.src,
+                           h->ctx.rs, 1, h->ctx.ref_dst, h->dst_rs0_bytes,
+                           h->dst_cs0_bytes, h->ctx.dst_rs1_bytes,
+                           h->dst_cs1_bytes, h->scale_location);
 
   // Check guard bytes before and after output buffer
   const size_t front_guard = h->guard_bytes + h->dst_offset_bytes;

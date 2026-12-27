@@ -9,6 +9,7 @@
 
 #include "gemm_qi8b32sf32_qi4b32sf16_f32.h"
 #include "gemm/skl_test_gemm.h"
+#include "ref/quant.h"
 #include "skl-ref.h"
 #include "skl-test-driver.h"
 #include "skl-test-layout.h"
@@ -35,19 +36,18 @@ static bool same_f32(float actual, float expected) {
   return actual == expected || (actual == 0.0f && expected == 0.0f);
 }
 
-static void run_generic_reference(
-    const gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_t *h, size_t k,
-    const void *a, const void *b, float *c, bool accum) {
+static void
+run_generic_reference(const gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_t *h, size_t k,
+                      const void *a, const void *b, float *c, bool accum) {
   const size_t k1 = k == h->k ? h->ctx.k1 : k / h->k0;
-  skl_gemm_qi8b32sf32_qi4b32sf16_f32_ref(
-      h->m, h->n, k, h->m0, h->n0, h->k0, h->ctx.m1, h->ctx.n1, k1,
-      h->kb0,
-      h->kb1, a, h->ctx.rsa0_bytes, h->ctx.csa0_bytes,
-      h->ctx.rsa1_bytes, h->ctx.csa1_bytes, h->a_scale_location, b,
-      h->ctx.rsb0_bytes, h->ctx.csb0_bytes, h->ctx.rsb1_bytes,
-      h->ctx.csb1_bytes, h->ctx.rsb2_bytes, h->ctx.csb2_bytes,
-      h->b_scale_location, h->nibble_layout, c, h->ctx.rsc0, h->ctx.csc0,
-      h->ctx.rsc, h->ctx.csc1, accum);
+  skl_gemm_qi8sf32_qi4sf16_f32_ref(
+      h->m, h->n, k, h->m0, h->n0, h->k0, h->ctx.m1, h->ctx.n1, k1, h->kb0,
+      h->kb1, a, h->ctx.rsa0_bytes, h->ctx.csa0_bytes, h->ctx.rsa1_bytes,
+      h->ctx.csa1_bytes, h->a_scale_location, b, h->ctx.rsb0_bytes,
+      h->ctx.csb0_bytes, h->ctx.rsb1_bytes, h->ctx.csb1_bytes,
+      h->ctx.rsb2_bytes, h->ctx.csb2_bytes, h->b_scale_location,
+      h->nibble_layout, c, h->ctx.rsc0, h->ctx.csc0, h->ctx.rsc, h->ctx.csc1,
+      accum);
 }
 
 void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_init(skl_test_t *t) {
@@ -76,8 +76,7 @@ void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_init(skl_test_t *t) {
       t, init_status,
       skl_layout_qi4b32sf16cp8x1cstp4xe8m1cnich(h->k, h->n, h->n0, &b_layout));
   if (h->scenario.k_tile > 0) {
-    SKL_TEST_REQUIRE(t, init_status,
-                     h->scenario.k_tile % GEMM_QBLOCK_LEN == 0);
+    SKL_TEST_REQUIRE(t, init_status, h->scenario.k_tile % GEMM_QBLOCK_LEN == 0);
   }
   if (t->status.init_status != SKL_TEST_PASS) {
     return;
@@ -259,18 +258,15 @@ void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_verify(skl_test_t *t) {
 
   // Compute reference result (matching K-tiling boundaries if configured)
   if (h->scenario.k_tile == 0 || h->k == 0) {
-    run_generic_reference(h, h->k, h->ctx.a, h->ctx.b, h->ctx.ref_c,
-                          h->accum);
+    run_generic_reference(h, h->k, h->ctx.a, h->ctx.b, h->ctx.ref_c, h->accum);
   } else {
     for (size_t k0 = 0; k0 < h->k; k0 += h->scenario.k_tile) {
       const size_t k_rem = h->k - k0;
-      const size_t kt = k_rem < h->scenario.k_tile ? k_rem
-                                                   : h->scenario.k_tile;
+      const size_t kt = k_rem < h->scenario.k_tile ? k_rem : h->scenario.k_tile;
       const size_t kb = k0 / h->k0;
-      run_generic_reference(
-          h, kt, h->ctx.a + kb * (h->k0 + sizeof(float)),
-          h->ctx.b + kb * h->ctx.rsb2_bytes, h->ctx.ref_c,
-          h->accum || k0 > 0);
+      run_generic_reference(h, kt, h->ctx.a + kb * (h->k0 + sizeof(float)),
+                            h->ctx.b + kb * h->ctx.rsb2_bytes, h->ctx.ref_c,
+                            h->accum || k0 > 0);
     }
   }
 
@@ -289,13 +285,12 @@ void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_verify(skl_test_t *t) {
   // For full-K non-empty cases, independently verify against original Q4_0
   // weights (bypassing packed B layout) to catch any layout discrepancy.
   if (h->scenario.k_tile == 0 && !h->accum && h->ctx.weights != NULL &&
-      h->m > 0 &&
-      h->n > 0 && h->k > 0) {
+      h->m > 0 && h->n > 0 && h->k > 0) {
     const int8_t *a_i8 = (const int8_t *)h->ctx.a;
     for (size_t row = 0; row < h->m; ++row) {
       for (size_t col = 0; col < h->n; ++col) {
         float expected = 0.0f;
-    for (size_t kb = 0; kb < h->k / h->k0; ++kb) {
+        for (size_t kb = 0; kb < h->k / h->k0; ++kb) {
           const uint8_t *w_rec = h->ctx.weights + col * h->ctx.src_cs1_bytes +
                                  kb * GEMM_W_RECORD_BYTES;
           const int8_t *a_block =
