@@ -103,11 +103,16 @@ SKL_FUNC void skl_gemm_qi8b32sf32_qi4b32sf16_f32_ref(
     return;
   }
 
+  // NICH stores two columns per byte: the first half of the panel uses the
+  // low nibble and the second half uses the high nibble.
   const size_t half_width = n0 / 2;
   const uint8_t *const a_ptr = (const uint8_t *)a;
   const uint8_t *const b_ptr = (const uint8_t *)b;
   (void)csb0_bytes;
 
+  // The generic reference currently decodes the packed NICH representation.
+  // The zero-sized checks also keep the derived payload offsets well-defined.
+  // The packed-addressing below implements the NICH layout only.
   if (m0 == 0 || k0 == 0 || kb0 == 0 || kb1 == 0 ||
       k0 != kb0 * kb1 || half_width == 0 ||
       b_nibble_layout != SKL_QI4_NIBBLE_NICH ||
@@ -118,6 +123,9 @@ SKL_FUNC void skl_gemm_qi8b32sf32_qi4b32sf16_f32_ref(
     return;
   }
 
+  // Scale arrays are either at the block head or immediately after the
+  // quantized payload. The last-address formulas account for inner strides,
+  // including any padding between values.
   const size_t a_quant_bytes =
       (m0 - 1) * rsa0_bytes + (k0 - 1) * csa0_bytes + sizeof(int8_t);
   const size_t b_quant_bytes =
@@ -132,6 +140,8 @@ SKL_FUNC void skl_gemm_qi8b32sf32_qi4b32sf16_f32_ref(
   const size_t b_scale_offset =
       b_scale_location == SKL_QSCALE_HEAD ? 0 : b_quant_bytes;
 
+  // Walk outer block coordinates first, then logical values within each
+  // [m0 x n0] output block.
   for (size_t i1 = 0; i1 < m1; ++i1) {
     const size_t row_begin = i1 * m0;
     if (row_begin >= m) {
@@ -162,8 +172,23 @@ SKL_FUNC void skl_gemm_qi8b32sf32_qi4b32sf16_f32_ref(
                        sizeof(a_scale));
 
             int32_t dot = 0;
+            // A B block is arranged as kb1 groups, each containing kb0
+            // bytes for every paired column in the n0-wide panel:
+            //
+            //   kb1 group
+            //   +-- paired column 0: [kb0 bytes]
+            //   +-- paired column 1: [kb0 bytes]
+            //   +-- ...
+            //   +-- paired column half_width - 1: [kb0 bytes]
+            //
+            // rsb1_bytes advances to the next kb1 group, csb1_bytes advances
+            // to the next paired column, and rsb0_bytes advances within the
+            // kb0 bytes. Together, kb1_index and kb0_index reconstruct the
+            // logical K coordinate kk0.
             for (size_t kb1_index = 0; kb1_index < kb1; ++kb1_index) {
               for (size_t kb0_index = 0; kb0_index < kb0; ++kb0_index) {
+                // Each byte contains two columns. The low/high nibble selects
+                // the first/second half of the n0-wide panel, respectively.
                 const size_t local_col = j0 % half_width;
                 const uint8_t *const packed =
                     b_k_block + b_quant_offset + kb1_index * rsb1_bytes +
@@ -185,6 +210,16 @@ SKL_FUNC void skl_gemm_qi8b32sf32_qi4b32sf16_f32_ref(
                        b_k_block + b_scale_offset +
                            j0 * sizeof(b_scale),
                        sizeof(b_scale));
+
+            // dot is the integer product sum for one [m0 x k0] by [k0 x 1]
+            // block. Dequantization applies the A row scale and B column
+            // scale to that sum before adding it to the FP32 result:
+            //
+            //   value += dot * a_scale * b_scale
+            //
+            // The FP16 B scale is widened to FP32 for the calculation. fmaf
+            // performs the final multiply-add as one operation, while value
+            // accumulates contributions from all k1 blocks.
             value = fmaf((float)dot * a_scale, (float)b_scale, value);
           }
 

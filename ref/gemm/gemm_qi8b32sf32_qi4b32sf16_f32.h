@@ -58,13 +58,16 @@ void skl_gemm_a1b01_qi8b32sf32p1x32st_qi4b32sf16cp8x1cstp4xe8m1cnich_f32_ref(
  * `b_scale_location`. For head scales, they precede the quantized data. For
  * tail scales, the scale array follows the quantized values immediately within
  * each block.
- * The B zero level is selected by `b_nibble_layout`.
+ * The B zero level is selected by `b_nibble_layout`. This reference
+ * implementation currently supports only `SKL_QI4_NIBBLE_NICH`; NIRH is
+ * reserved for future vectorization-specific verification and is rejected.
  *
  * A and B strides are in bytes because their layouts contain packed values and
  * scale metadata. C strides are in float elements.
  */
 typedef enum {
   SKL_QI4_NIBBLE_NICH,
+  // Reserved until the corresponding vectorized layout is verified.
   SKL_QI4_NIBBLE_NIRH,
 } skl_qi4_nibble_layout_t;
 
