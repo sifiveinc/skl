@@ -43,10 +43,10 @@ static void run_generic_reference(
       h->m, h->n, k, h->m0, h->n0, h->k0, h->ctx.m1, h->ctx.n1, k1,
       h->kb0,
       h->kb1, a, h->ctx.rsa0_bytes, h->ctx.csa0_bytes,
-      h->ctx.rsa1_bytes, h->ctx.csa1_bytes, h->ctx.a_scale_offset_bytes,
-      h->a_scale_location, b, h->ctx.rsb0_bytes, h->ctx.csb0_bytes,
-      h->ctx.rsb1_bytes, h->ctx.csb1_bytes, h->ctx.rsb2_bytes,
-      h->ctx.csb2_bytes, h->ctx.b_scale_offset_bytes, h->b_scale_location, c,
+      h->ctx.rsa1_bytes, h->ctx.csa1_bytes, h->a_scale_location, b,
+      h->ctx.rsb0_bytes, h->ctx.csb0_bytes, h->ctx.rsb1_bytes,
+      h->ctx.csb1_bytes, h->ctx.rsb2_bytes, h->ctx.csb2_bytes,
+      h->b_scale_location, c,
       h->ctx.rsc0, h->ctx.csc0, h->ctx.rsc, h->ctx.csc1, accum,
       h->nibble_layout);
 }
@@ -92,8 +92,6 @@ void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_init(skl_test_t *t) {
   h->ctx.m1 = a_layout.grid_m;
   h->ctx.n1 = b_layout.grid_n;
   h->ctx.k1 = a_layout.grid_n;
-  h->ctx.a_scale_offset_bytes = h->k0;
-  h->ctx.b_scale_offset_bytes = (h->k0 / 2) * h->n0;
   h->ctx.rsa0_bytes = 0;
   h->ctx.csa0_bytes = 1;
   h->ctx.csa1_bytes = h->k0 + sizeof(float);

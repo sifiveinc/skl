@@ -64,14 +64,12 @@ typedef struct {
     size_t csa0_bytes;
     size_t rsa1_bytes;
     size_t csa1_bytes;
-    size_t a_scale_offset_bytes;
     size_t rsb0_bytes;
     size_t csb0_bytes;
     size_t rsb1_bytes;
     size_t csb1_bytes;
     size_t rsb2_bytes;
     size_t csb2_bytes;
-    size_t b_scale_offset_bytes;
     size_t rsc0;
     size_t csc0;
     size_t csc1;

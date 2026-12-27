@@ -50,13 +50,14 @@ void skl_gemm_a1b01_qi8b32sf32p1x32st_qi4b32sf16cp8x1cstp4xe8m1cnich_f32_ref(
  *
  * A is laid out as [m1 x k1] blocks of [m0 x k0] quantized values. Each A
  * block has m0 FP32 scale values, one per row, located according to
- * `a_scale_location`. For tail scales, their offset is
- * `a_scale_offset_bytes`; for head scales, the scale array is at the block
- * start and the quantized data follows it.
+ * `a_scale_location`. For head scales, the scale array is at the block start
+ * and the quantized data follows it. For tail scales, the scale array follows
+ * the quantized values immediately within each block.
  * B is laid out as [k1 x n1] blocks of [kb1 x n0] blocks of [kb0 x 1]
  * quantized values, with n0 FP16 scales located according to
- * `b_scale_location`. For tail scales, their offset is
- * `b_scale_offset_bytes`; for head scales, they precede the quantized data.
+ * `b_scale_location`. For head scales, they precede the quantized data. For
+ * tail scales, the scale array follows the quantized values immediately within
+ * each block.
  * The B zero level is selected by `nibble_layout`.
  *
  * A and B strides are in bytes because their layouts contain packed values and
@@ -76,12 +77,10 @@ void skl_gemm_qi8b32sf32_qi4b32sf16_f32_ref(
     size_t m, size_t n, size_t k, size_t m0, size_t n0, size_t k0,
     size_t m1, size_t n1, size_t k1, size_t kb0, size_t kb1,
     const void *SKL_RESTRICT a, size_t rsa0_bytes, size_t csa0_bytes,
-    size_t rsa1_bytes, size_t csa1_bytes, size_t a_scale_offset_bytes,
-    skl_qscale_location_t a_scale_location,
+    size_t rsa1_bytes, size_t csa1_bytes, skl_qscale_location_t a_scale_location,
     const void *SKL_RESTRICT b, size_t rsb0_bytes, size_t csb0_bytes,
     size_t rsb1_bytes, size_t csb1_bytes, size_t rsb2_bytes,
-    size_t csb2_bytes, size_t b_scale_offset_bytes,
-    skl_qscale_location_t b_scale_location,
+    size_t csb2_bytes, skl_qscale_location_t b_scale_location,
     float *SKL_RESTRICT c, size_t rsc0, size_t csc0, size_t rsc1,
     size_t csc1, bool accum, skl_qi4_nibble_layout_t nibble_layout);
 

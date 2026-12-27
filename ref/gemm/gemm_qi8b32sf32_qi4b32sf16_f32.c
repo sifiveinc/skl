@@ -82,12 +82,10 @@ SKL_FUNC void skl_gemm_qi8b32sf32_qi4b32sf16_f32_ref(
     size_t m, size_t n, size_t k, size_t m0, size_t n0, size_t k0,
     size_t m1, size_t n1, size_t k1, size_t kb0, size_t kb1,
     const void *SKL_RESTRICT a, size_t rsa0_bytes, size_t csa0_bytes,
-    size_t rsa1_bytes, size_t csa1_bytes, size_t a_scale_offset_bytes,
-    skl_qscale_location_t a_scale_location,
+    size_t rsa1_bytes, size_t csa1_bytes, skl_qscale_location_t a_scale_location,
     const void *SKL_RESTRICT b, size_t rsb0_bytes, size_t csb0_bytes,
     size_t rsb1_bytes, size_t csb1_bytes, size_t rsb2_bytes,
-    size_t csb2_bytes, size_t b_scale_offset_bytes,
-    skl_qscale_location_t b_scale_location,
+    size_t csb2_bytes, skl_qscale_location_t b_scale_location,
     float *SKL_RESTRICT c, size_t rsc0, size_t csc0, size_t rsc1,
     size_t csc1, bool accum, skl_qi4_nibble_layout_t nibble_layout) {
   if (m == 0 || n == 0) {
@@ -110,7 +108,8 @@ SKL_FUNC void skl_gemm_qi8b32sf32_qi4b32sf16_f32_ref(
   const uint8_t *const b_ptr = (const uint8_t *)b;
   (void)csb0_bytes;
 
-  if (k0 != kb0 * kb1 || half_width == 0 ||
+  if (m0 == 0 || k0 == 0 || kb0 == 0 || kb1 == 0 ||
+      k0 != kb0 * kb1 || half_width == 0 ||
       nibble_layout != SKL_QI4_NIBBLE_NICH ||
       (a_scale_location != SKL_QSCALE_HEAD &&
        a_scale_location != SKL_QSCALE_TAIL) ||
@@ -118,6 +117,20 @@ SKL_FUNC void skl_gemm_qi8b32sf32_qi4b32sf16_f32_ref(
        b_scale_location != SKL_QSCALE_TAIL)) {
     return;
   }
+
+  const size_t a_quant_bytes =
+      (m0 - 1) * rsa0_bytes + (k0 - 1) * csa0_bytes + sizeof(int8_t);
+  const size_t b_quant_bytes =
+      (kb1 - 1) * rsb1_bytes + (half_width - 1) * csb1_bytes +
+      (kb0 - 1) * rsb0_bytes + sizeof(uint8_t);
+  const size_t a_quant_offset =
+      a_scale_location == SKL_QSCALE_HEAD ? m0 * sizeof(float) : 0;
+  const size_t a_scale_offset =
+      a_scale_location == SKL_QSCALE_HEAD ? 0 : a_quant_bytes;
+  const size_t b_quant_offset =
+      b_scale_location == SKL_QSCALE_HEAD ? n0 * sizeof(_Float16) : 0;
+  const size_t b_scale_offset =
+      b_scale_location == SKL_QSCALE_HEAD ? 0 : b_quant_bytes;
 
   for (size_t i1 = 0; i1 < m1; ++i1) {
     const size_t row_begin = i1 * m0;
@@ -143,22 +156,11 @@ SKL_FUNC void skl_gemm_qi8b32sf32_qi4b32sf16_f32_ref(
             const uint8_t *const a_block =
                 a_ptr + i1 * rsa1_bytes + kk1 * csa1_bytes;
             const uint8_t *const b_k_block = b_block + kk1 * rsb2_bytes;
-            const size_t a_quant_offset =
-                a_scale_location == SKL_QSCALE_HEAD
-                    ? m0 * sizeof(float)
-                    : 0;
-            const size_t a_scale_offset =
-                a_scale_location == SKL_QSCALE_HEAD ? 0
-                                                     : a_scale_offset_bytes;
             float a_scale;
             skl_memcpy(&a_scale,
                        a_block + a_scale_offset + i0 * sizeof(a_scale),
                        sizeof(a_scale));
 
-            const size_t b_quant_offset =
-                b_scale_location == SKL_QSCALE_HEAD
-                    ? n0 * sizeof(_Float16)
-                    : 0;
             int32_t dot = 0;
             for (size_t kb1_index = 0; kb1_index < kb1; ++kb1_index) {
               for (size_t kb0_index = 0; kb0_index < kb0; ++kb0_index) {
@@ -179,9 +181,6 @@ SKL_FUNC void skl_gemm_qi8b32sf32_qi4b32sf16_f32_ref(
             }
 
             _Float16 b_scale;
-            const size_t b_scale_offset =
-                b_scale_location == SKL_QSCALE_HEAD ? 0
-                                                     : b_scale_offset_bytes;
             skl_memcpy(&b_scale,
                        b_k_block + b_scale_offset +
                            j0 * sizeof(b_scale),
