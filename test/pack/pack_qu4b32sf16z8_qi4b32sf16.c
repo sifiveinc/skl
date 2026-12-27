@@ -9,6 +9,7 @@
 
 #include "pack_qu4b32sf16z8_qi4b32sf16.h"
 #include "pack/skl_test_pack.h"
+#include "ref/quant.h"
 #include "skl-ref.h"
 #include "skl-test-driver.h"
 #include "skl-test-layout.h"
@@ -53,6 +54,16 @@ void pack_qu4b32sf16z8_qi4b32sf16_init(skl_test_t *t) {
   pack_qu4b32sf16z8_qi4b32sf16_t *h =
       (pack_qu4b32sf16z8_qi4b32sf16_t *)t->harness;
 
+  SKL_TEST_REQUIRE(t, init_status, h->k0 > 0);
+  SKL_TEST_REQUIRE(t, init_status, h->kb0 > 0);
+  SKL_TEST_REQUIRE(t, init_status, h->kb1 > 0);
+  SKL_TEST_REQUIRE(t, init_status, h->k0 == h->kb0 * h->kb1);
+  SKL_TEST_REQUIRE(t, init_status, h->k0 == PACK_Q4_BLOCK_LEN);
+  SKL_TEST_REQUIRE(t, init_status,
+                   h->b_scale_location == SKL_QSCALE_HEAD ||
+                       h->b_scale_location == SKL_QSCALE_TAIL);
+  SKL_TEST_REQUIRE(t, init_status, h->b_nibble_layout == SKL_QI4_NIBBLE_NICH);
+
   skl_matrix_layout_t src_layout;
   skl_matrix_layout_t dst_layout;
   SKL_TEST_REQUIRE(
@@ -65,14 +76,19 @@ void pack_qu4b32sf16z8_qi4b32sf16_init(skl_test_t *t) {
     return;
   }
 
-  h->ctx.kb_count = dst_layout.grid_m;
-  h->ctx.panels = dst_layout.grid_n;
+  h->ctx.k1 = dst_layout.grid_m;
+  h->ctx.n1 = dst_layout.grid_n;
   h->ctx.record_bytes = dst_layout.rs_bytes;
   h->ctx.dense_panel_bytes = dst_layout.cs_bytes;
   h->ctx.src_cs1_bytes = src_layout.cs_bytes + h->src_pad_bytes;
-  h->ctx.dst_cs2_bytes = h->ctx.dense_panel_bytes + h->dst_pad_bytes;
+  h->ctx.rsb0_bytes = 1;
+  h->ctx.csb0_bytes = 0;
+  h->ctx.rsb1_bytes = h->kb0 * (h->n0 / 2);
+  h->ctx.csb1_bytes = h->kb0;
+  h->ctx.rsb2_bytes = h->ctx.record_bytes;
+  h->ctx.csb2_bytes = h->ctx.dense_panel_bytes + h->dst_pad_bytes;
   h->ctx.src_total_bytes = h->n * h->ctx.src_cs1_bytes;
-  h->ctx.output_bytes = h->ctx.panels * h->ctx.dst_cs2_bytes;
+  h->ctx.output_bytes = h->ctx.n1 * h->ctx.csb2_bytes;
 
   const size_t src_alloc =
       (h->ctx.src_total_bytes > 0 ? h->ctx.src_total_bytes : 16) +
@@ -101,12 +117,12 @@ void pack_qu4b32sf16z8_qi4b32sf16_init(skl_test_t *t) {
   uint32_t rng = (uint32_t)(h->k * 31 + h->n * 17 + h->n0 + 1);
 
   for (size_t col = 0; col < h->n; ++col) {
-    for (size_t kb = 0; kb < h->ctx.kb_count; ++kb) {
+    for (size_t kb = 0; kb < h->ctx.k1; ++kb) {
       uint8_t *rec =
           h->ctx.src + col * h->ctx.src_cs1_bytes + kb * PACK_Q4_RECORD_BYTES;
       uint16_t scale = 0;
       if (h->pattern == PACK_Q4_PATTERN_SPECIAL_SCALES) {
-        scale = special_scales[(col * h->ctx.kb_count + kb) % 6];
+        scale = special_scales[(col * h->ctx.k1 + kb) % 6];
         memcpy(rec, &scale, sizeof(scale));
         for (size_t i = 0; i < PACK_Q4_QUANTS_BYTES; ++i) {
           const unsigned lo = (col + 3 * i + 5 * kb) & 0x0fU;
@@ -151,9 +167,14 @@ void pack_qu4b32sf16z8_qi4b32sf16_verify(skl_test_t *t) {
   const pack_qu4b32sf16z8_qi4b32sf16_t *h =
       (const pack_qu4b32sf16z8_qi4b32sf16_t *)t->harness;
 
-  skl_pack_qu4b32sf16z8cp32x1cshnirh_qi4b32sf16cp8x1cstp4xe8m1cnich_ref(
-      h->k, h->n, h->n0, h->ctx.src, h->ctx.src_cs1_bytes, h->ctx.ref_dst,
-      h->ctx.dst_cs2_bytes);
+  const size_t k1 = (h->k + h->k0 - 1) / h->k0;
+  const size_t n1 = (h->n + h->n0 - 1) / h->n0;
+  skl_pack_qu4b32sf16z8_qi4b32sf16_ref(
+      h->k, h->n, h->k0, h->n0, k1, n1, h->kb0, h->kb1, h->ctx.src,
+      h->ctx.src_cs1_bytes, h->ctx.ref_dst, h->ctx.rsb0_bytes,
+      h->ctx.csb0_bytes, h->ctx.rsb1_bytes, h->ctx.csb1_bytes,
+      h->ctx.rsb2_bytes, h->ctx.csb2_bytes, h->b_scale_location,
+      h->b_nibble_layout);
 
   // Check guard bytes before and after output buffer
   const size_t front_guard = h->guard_bytes + h->dst_offset_bytes;
@@ -176,9 +197,9 @@ void pack_qu4b32sf16z8_qi4b32sf16_verify(skl_test_t *t) {
   }
 
   // Check inter-panel padding bytes were not overwritten
-  for (size_t panel = 0; panel < h->ctx.panels; ++panel) {
+  for (size_t panel = 0; panel < h->ctx.n1; ++panel) {
     const uint8_t *pad =
-        h->ctx.dst + panel * h->ctx.dst_cs2_bytes + h->ctx.dense_panel_bytes;
+        h->ctx.dst + panel * h->ctx.csb2_bytes + h->ctx.dense_panel_bytes;
     for (size_t i = 0; i < h->dst_pad_bytes; ++i) {
       if (pad[i] != PACK_Q4_SENTINEL) {
         SKL_TEST_LOG(t, SKL_TEST_LOG_ERROR,
@@ -209,11 +230,11 @@ void pack_qu4b32sf16z8_qi4b32sf16_verify(skl_test_t *t) {
     return;
   }
   const size_t half_width = h->n0 / 2;
-  for (size_t panel = 0; panel < h->ctx.panels; ++panel) {
-    const uint8_t *panel_base = h->ctx.dst + panel * h->ctx.dst_cs2_bytes;
+  for (size_t panel = 0; panel < h->ctx.n1; ++panel) {
+    const uint8_t *panel_base = h->ctx.dst + panel * h->ctx.csb2_bytes;
     for (size_t local_n = 0; local_n < h->n0; ++local_n) {
       const size_t col = panel * h->n0 + local_n;
-      for (size_t kb = 0; kb < h->ctx.kb_count; ++kb) {
+      for (size_t kb = 0; kb < h->ctx.k1; ++kb) {
         const uint8_t *record = panel_base + kb * h->ctx.record_bytes;
         uint16_t scale = 0;
         memcpy(&scale,
@@ -269,7 +290,7 @@ void pack_qu4b32sf16z8_qi4b32sf16_test_report(skl_test_t *t) {
   SKL_TEST_LOG(t, SKL_TEST_LOG_INFO,
                "K: %zu, N: %zu, N0: %zu, SrcCS1: %zu B, DstCS2: %zu B, "
                "PartN: %zu, PartK: %zu\n",
-               h->k, h->n, h->n0, h->ctx.src_cs1_bytes, h->ctx.dst_cs2_bytes,
+               h->k, h->n, h->n0, h->ctx.src_cs1_bytes, h->ctx.csb2_bytes,
                h->partition_n_nth, h->partition_k_nth);
 }
 
@@ -277,7 +298,7 @@ void pack_qu4b32sf16z8_qi4b32sf16_benchmark_report(skl_test_t *t) {
   const pack_qu4b32sf16z8_qi4b32sf16_t *h =
       (const pack_qu4b32sf16z8_qi4b32sf16_t *)t->harness;
   pack_qu4b32sf16z8_qi4b32sf16_test_report(t);
-  const size_t output_elements = h->k * h->ctx.panels * h->n0;
+  const size_t output_elements = h->k * h->ctx.n1 * h->n0;
   pack_rc_rcprc_report_perf(t, h->steps.warmup, output_elements);
 }
 

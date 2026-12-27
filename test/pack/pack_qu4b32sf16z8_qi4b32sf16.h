@@ -10,6 +10,7 @@
 
 #pragma once
 
+#include "ref/quant.h"
 #include "skl-test-driver.h"
 #include <stddef.h>
 #include <stdint.h>
@@ -28,24 +29,38 @@ typedef struct {
   // Configurable parameters
   size_t k;
   size_t n;
+  size_t k0;
   size_t n0;
+  size_t kb0;
+  size_t kb1;
+  skl_qscale_location_t b_scale_location;
+  skl_qi4_nibble_layout_t b_nibble_layout;
+
+  // Input/output perturbations.
   size_t src_pad_bytes;
   size_t dst_pad_bytes;
   size_t src_offset_bytes;
   size_t dst_offset_bytes;
   size_t guard_bytes;
+
+  // Test generation and execution controls.
   pack_q4_pattern_t pattern;
   size_t partition_n_nth;
   size_t partition_k_nth;
 
   // Derived parameters & buffers (private to the test harness)
   struct {
-    size_t kb_count;
-    size_t panels;
+    size_t k1;
+    size_t n1;
     size_t record_bytes;
     size_t dense_panel_bytes;
     size_t src_cs1_bytes;
-    size_t dst_cs2_bytes;
+    size_t rsb0_bytes;
+    size_t csb0_bytes;
+    size_t rsb1_bytes;
+    size_t csb1_bytes;
+    size_t rsb2_bytes;
+    size_t csb2_bytes;
     size_t src_total_bytes;
     size_t output_bytes;
     size_t dst_alloc_bytes;
@@ -58,7 +73,9 @@ typedef struct {
   } ctx;
 } pack_qu4b32sf16z8_qi4b32sf16_t;
 
-#define PACK_QU4B32SF16Z8_QI4B32SF16_DEFAULTS .guard_bytes = 16
+#define PACK_QU4B32SF16Z8_QI4B32SF16_DEFAULTS                                  \
+  .k0 = 32, .kb0 = 4, .kb1 = 8, .b_scale_location = SKL_QSCALE_TAIL,           \
+  .b_nibble_layout = SKL_QI4_NIBBLE_NICH, .guard_bytes = 16
 
 void pack_qu4b32sf16z8_qi4b32sf16_init(skl_test_t *t);
 void pack_qu4b32sf16z8_qi4b32sf16_verify(skl_test_t *t);

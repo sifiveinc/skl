@@ -98,7 +98,7 @@ static void execute(skl_test_t *t) {
   if (h->partition_n_nth == 0 && h->partition_k_nth == 0) {
     skl_pack_qu4b32sf16z8cp32x1cshnirh_qi4b32sf16cp8x1cstp4xe8m1cnich_ref(
         h->k, h->n, h->n0, h->ctx.src, h->ctx.src_cs1_bytes, h->ctx.dst,
-        h->ctx.dst_cs2_bytes);
+        h->ctx.csb2_bytes);
     return;
   }
 
@@ -106,8 +106,8 @@ static void execute(skl_test_t *t) {
   const size_t src_record_bytes = sizeof(uint16_t) + qblock_len / 2;
   const size_t n_nth = h->partition_n_nth > 0 ? h->partition_n_nth : 1;
   const size_t k_nth = h->partition_k_nth > 0 ? h->partition_k_nth : 1;
-  const size_t panels = h->ctx.panels;
-  const size_t kb_count = h->ctx.kb_count;
+  const size_t panels = h->ctx.n1;
+  const size_t kb_count = h->ctx.k1;
 
   for (size_t ith_n = 0; ith_n < n_nth; ++ith_n) {
     const size_t rem_n = panels % n_nth;
@@ -133,11 +133,11 @@ static void execute(skl_test_t *t) {
       const uint8_t *const src_sub = h->ctx.src +
                                      n_begin * h->ctx.src_cs1_bytes +
                                      kb_begin * src_record_bytes;
-      uint8_t *const dst_sub = h->ctx.dst + panel_begin * h->ctx.dst_cs2_bytes +
+      uint8_t *const dst_sub = h->ctx.dst + panel_begin * h->ctx.csb2_bytes +
                                kb_begin * h->ctx.record_bytes;
       skl_pack_qu4b32sf16z8cp32x1cshnirh_qi4b32sf16cp8x1cstp4xe8m1cnich_ref(
           kb_sub * qblock_len, n_sub, h->n0, src_sub, h->ctx.src_cs1_bytes,
-          dst_sub, h->ctx.dst_cs2_bytes);
+          dst_sub, h->ctx.csb2_bytes);
     }
   }
 }
