@@ -79,15 +79,15 @@ skl_gemm_a1b01_qi8b32sf32p1x32st_qi4b32sf16cp8x1cstp4xe8m1cnich_f32_ref(
 }
 
 SKL_FUNC void skl_gemm_qi8b32sf32_qi4b32sf16_f32_ref(
-    size_t m, size_t n, size_t k, size_t m0, size_t n0, size_t k0,
-    size_t m1, size_t n1, size_t k1, size_t kb0, size_t kb1,
-    const void *SKL_RESTRICT a, size_t rsa0_bytes, size_t csa0_bytes,
-    size_t rsa1_bytes, size_t csa1_bytes, skl_qscale_location_t a_scale_location,
-    const void *SKL_RESTRICT b, size_t rsb0_bytes, size_t csb0_bytes,
-    size_t rsb1_bytes, size_t csb1_bytes, size_t rsb2_bytes,
-    size_t csb2_bytes, skl_qscale_location_t b_scale_location,
-    skl_qi4_nibble_layout_t b_nibble_layout, float *SKL_RESTRICT c,
-    size_t rsc0, size_t csc0, size_t rsc1, size_t csc1, bool accum) {
+    size_t m, size_t n, size_t k, size_t m0, size_t n0, size_t k0, size_t m1,
+    size_t n1, size_t k1, size_t kb0, size_t kb1, const void *SKL_RESTRICT a,
+    size_t rsa0_bytes, size_t csa0_bytes, size_t rsa1_bytes, size_t csa1_bytes,
+    skl_qscale_location_t a_scale_location, const void *SKL_RESTRICT b,
+    size_t rsb0_bytes, size_t csb0_bytes, size_t rsb1_bytes, size_t csb1_bytes,
+    size_t rsb2_bytes, size_t csb2_bytes,
+    skl_qscale_location_t b_scale_location,
+    skl_qi4_nibble_layout_t b_nibble_layout, float *SKL_RESTRICT c, size_t rsc0,
+    size_t csc0, size_t rsc1, size_t csc1, bool accum) {
   if (m == 0 || n == 0) {
     return;
   }
@@ -113,9 +113,8 @@ SKL_FUNC void skl_gemm_qi8b32sf32_qi4b32sf16_f32_ref(
   // The generic reference currently decodes the packed NICH representation.
   // The zero-sized checks also keep the derived payload offsets well-defined.
   // The packed-addressing below implements the NICH layout only.
-  if (m0 == 0 || k0 == 0 || kb0 == 0 || kb1 == 0 ||
-      k0 != kb0 * kb1 || half_width == 0 ||
-      b_nibble_layout != SKL_QI4_NIBBLE_NICH ||
+  if (m0 == 0 || k0 == 0 || kb0 == 0 || kb1 == 0 || k0 != kb0 * kb1 ||
+      half_width == 0 || b_nibble_layout != SKL_QI4_NIBBLE_NICH ||
       (a_scale_location != SKL_QSCALE_HEAD &&
        a_scale_location != SKL_QSCALE_TAIL) ||
       (b_scale_location != SKL_QSCALE_HEAD &&
@@ -128,9 +127,9 @@ SKL_FUNC void skl_gemm_qi8b32sf32_qi4b32sf16_f32_ref(
   // including any padding between values.
   const size_t a_quant_bytes =
       (m0 - 1) * rsa0_bytes + (k0 - 1) * csa0_bytes + sizeof(int8_t);
-  const size_t b_quant_bytes =
-      (kb1 - 1) * rsb1_bytes + (half_width - 1) * csb1_bytes +
-      (kb0 - 1) * rsb0_bytes + sizeof(uint8_t);
+  const size_t b_quant_bytes = (kb1 - 1) * rsb1_bytes +
+                               (half_width - 1) * csb1_bytes +
+                               (kb0 - 1) * rsb0_bytes + sizeof(uint8_t);
   const size_t a_quant_offset =
       a_scale_location == SKL_QSCALE_HEAD ? m0 * sizeof(float) : 0;
   const size_t a_scale_offset =
@@ -194,21 +193,19 @@ SKL_FUNC void skl_gemm_qi8b32sf32_qi4b32sf16_f32_ref(
                     b_k_block + b_quant_offset + kb1_index * rsb1_bytes +
                     local_col * csb1_bytes + kb0_index * rsb0_bytes;
                 const unsigned shift = j0 < half_width ? 0U : 4U;
-                const int32_t nibble =
-                    ((int32_t)(*packed) >> shift) & 0x0f;
+                const int32_t nibble = ((int32_t)(*packed) >> shift) & 0x0f;
                 const int32_t quantized = nibble < 8 ? nibble : nibble - 16;
                 const size_t kk0 = kb1_index * kb0 + kb0_index;
-                const int8_t a_value = *(const int8_t *)(
-                    a_block + a_quant_offset + i0 * rsa0_bytes +
-                    kk0 * csa0_bytes);
+                const int8_t a_value =
+                    *(const int8_t *)(a_block + a_quant_offset +
+                                      i0 * rsa0_bytes + kk0 * csa0_bytes);
                 dot += (int32_t)a_value * quantized;
               }
             }
 
             _Float16 b_scale;
             skl_memcpy(&b_scale,
-                       b_k_block + b_scale_offset +
-                           j0 * sizeof(b_scale),
+                       b_k_block + b_scale_offset + j0 * sizeof(b_scale),
                        sizeof(b_scale));
 
             // dot is the integer product sum for one [m0 x k0] by [k0 x 1]

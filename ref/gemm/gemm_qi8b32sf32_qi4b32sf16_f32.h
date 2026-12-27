@@ -77,15 +77,15 @@ typedef enum {
 } skl_qscale_location_t;
 
 void skl_gemm_qi8b32sf32_qi4b32sf16_f32_ref(
-    size_t m, size_t n, size_t k, size_t m0, size_t n0, size_t k0,
-    size_t m1, size_t n1, size_t k1, size_t kb0, size_t kb1,
-    const void *SKL_RESTRICT a, size_t rsa0_bytes, size_t csa0_bytes,
-    size_t rsa1_bytes, size_t csa1_bytes, skl_qscale_location_t a_scale_location,
-    const void *SKL_RESTRICT b, size_t rsb0_bytes, size_t csb0_bytes,
-    size_t rsb1_bytes, size_t csb1_bytes, size_t rsb2_bytes,
-    size_t csb2_bytes, skl_qscale_location_t b_scale_location,
-    skl_qi4_nibble_layout_t b_nibble_layout, float *SKL_RESTRICT c,
-    size_t rsc0, size_t csc0, size_t rsc1, size_t csc1, bool accum);
+    size_t m, size_t n, size_t k, size_t m0, size_t n0, size_t k0, size_t m1,
+    size_t n1, size_t k1, size_t kb0, size_t kb1, const void *SKL_RESTRICT a,
+    size_t rsa0_bytes, size_t csa0_bytes, size_t rsa1_bytes, size_t csa1_bytes,
+    skl_qscale_location_t a_scale_location, const void *SKL_RESTRICT b,
+    size_t rsb0_bytes, size_t csb0_bytes, size_t rsb1_bytes, size_t csb1_bytes,
+    size_t rsb2_bytes, size_t csb2_bytes,
+    skl_qscale_location_t b_scale_location,
+    skl_qi4_nibble_layout_t b_nibble_layout, float *SKL_RESTRICT c, size_t rsc0,
+    size_t csc0, size_t rsc1, size_t csc1, bool accum);
 
 #if defined(__cplusplus)
 } // extern "C"
