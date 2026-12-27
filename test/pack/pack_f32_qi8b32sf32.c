@@ -20,11 +20,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum {
-  PACK_Q8_SENTINEL = 0xa5,
-  PACK_Q8_BLOCK_LEN = 32,
-  PACK_Q8_RECORD_BYTES = PACK_Q8_BLOCK_LEN + sizeof(float),
-};
+enum { PACK_Q8_SENTINEL = 0xa5 };
 
 static uint32_t next_u32(uint32_t *state) {
   uint32_t x = *state;
@@ -40,8 +36,14 @@ static float next_f32_range(uint32_t *state, float lo, float hi) {
   return lo + u * (hi - lo);
 }
 
-void pack_f32_qi8b32sf32p1x32st_init(skl_test_t *t) {
-  pack_f32_qi8b32sf32p1x32st_t *h = (pack_f32_qi8b32sf32p1x32st_t *)t->harness;
+void pack_f32_qi8b32sf32_init(skl_test_t *t) {
+  pack_f32_qi8b32sf32_t *h = (pack_f32_qi8b32sf32_t *)t->harness;
+
+  SKL_TEST_REQUIRE(t, init_status, h->m0 > 0);
+  SKL_TEST_REQUIRE(t, init_status, h->k0 > 0);
+  SKL_TEST_REQUIRE(t, init_status,
+                   h->scale_location == SKL_QSCALE_HEAD ||
+                       h->scale_location == SKL_QSCALE_TAIL);
 
   skl_matrix_layout_t dst_layout;
   SKL_TEST_REQUIRE(t, init_status,
@@ -53,7 +55,7 @@ void pack_f32_qi8b32sf32p1x32st_init(skl_test_t *t) {
     return;
   }
 
-  h->ctx.kb_count = dst_layout.grid_n;
+  h->ctx.k1 = dst_layout.grid_n;
   h->ctx.rs = h->k + h->src_pad;
   h->ctx.min_rs1_bytes = dst_layout.rs_bytes;
   h->ctx.dst_rs1_bytes = h->ctx.min_rs1_bytes + h->dst_pad_bytes;
@@ -119,14 +121,16 @@ void pack_f32_qi8b32sf32p1x32st_init(skl_test_t *t) {
   }
 }
 
-void pack_f32_qi8b32sf32p1x32st_verify(skl_test_t *t) {
-  const pack_f32_qi8b32sf32p1x32st_t *h =
-      (const pack_f32_qi8b32sf32p1x32st_t *)t->harness;
+void pack_f32_qi8b32sf32_verify(skl_test_t *t) {
+  const pack_f32_qi8b32sf32_t *h = (const pack_f32_qi8b32sf32_t *)t->harness;
 
-  skl_pack_f32_qi8b32sf32_ref(
-      h->m, h->k, 1, PACK_Q8_BLOCK_LEN, h->m, h->ctx.kb_count, h->ctx.src,
-      h->ctx.rs, 1, h->ctx.ref_dst, 0, 1, h->ctx.dst_rs1_bytes,
-      PACK_Q8_RECORD_BYTES, SKL_QSCALE_TAIL);
+  const size_t m1 = (h->m + h->m0 - 1) / h->m0;
+  const size_t k1 = (h->k + h->k0 - 1) / h->k0;
+
+  skl_pack_f32_qi8b32sf32_ref(h->m, h->k, h->m0, h->k0, m1, k1, h->ctx.src,
+                              h->ctx.rs, 1, h->ctx.ref_dst, h->dst_rs0_bytes,
+                              h->dst_cs0_bytes, h->ctx.dst_rs1_bytes,
+                              h->dst_cs1_bytes, h->scale_location);
 
   // Check guard bytes before and after output buffer
   const size_t front_guard = h->guard_bytes + h->dst_offset_bytes;
@@ -179,7 +183,7 @@ void pack_f32_qi8b32sf32p1x32st_verify(skl_test_t *t) {
   // Independently verify FP32 scale bit-pattern and int8 quantized values
   const int8_t *q = (const int8_t *)h->ctx.dst;
   for (size_t row = 0; row < h->m; ++row) {
-    for (size_t kb = 0; kb < h->ctx.kb_count; ++kb) {
+    for (size_t kb = 0; kb < h->ctx.k1; ++kb) {
       const float *src_block =
           h->ctx.src + row * h->ctx.rs + kb * PACK_Q8_BLOCK_LEN;
       const int8_t *actual =
@@ -220,23 +224,21 @@ void pack_f32_qi8b32sf32p1x32st_verify(skl_test_t *t) {
   }
 }
 
-void pack_f32_qi8b32sf32p1x32st_test_report(skl_test_t *t) {
-  const pack_f32_qi8b32sf32p1x32st_t *h =
-      (const pack_f32_qi8b32sf32p1x32st_t *)t->harness;
+void pack_f32_qi8b32sf32_test_report(skl_test_t *t) {
+  const pack_f32_qi8b32sf32_t *h = (const pack_f32_qi8b32sf32_t *)t->harness;
   SKL_TEST_LOG(t, SKL_TEST_LOG_INFO,
                "M: %zu, K: %zu, RS: %zu, DstRS1: %zu B, PartNth: %zu\n", h->m,
                h->k, h->ctx.rs, h->ctx.dst_rs1_bytes, h->partition_nth);
 }
 
-void pack_f32_qi8b32sf32p1x32st_benchmark_report(skl_test_t *t) {
-  const pack_f32_qi8b32sf32p1x32st_t *h =
-      (const pack_f32_qi8b32sf32p1x32st_t *)t->harness;
-  pack_f32_qi8b32sf32p1x32st_test_report(t);
+void pack_f32_qi8b32sf32_benchmark_report(skl_test_t *t) {
+  const pack_f32_qi8b32sf32_t *h = (const pack_f32_qi8b32sf32_t *)t->harness;
+  pack_f32_qi8b32sf32_test_report(t);
   pack_rc_rcprc_report_perf(t, h->steps.warmup, h->m * h->k);
 }
 
-void pack_f32_qi8b32sf32p1x32st_cleanup(skl_test_t *t) {
-  pack_f32_qi8b32sf32p1x32st_t *h = (pack_f32_qi8b32sf32p1x32st_t *)t->harness;
+void pack_f32_qi8b32sf32_cleanup(skl_test_t *t) {
+  pack_f32_qi8b32sf32_t *h = (pack_f32_qi8b32sf32_t *)t->harness;
   skl_test_driver_free(0, h->ctx.src);
   skl_test_driver_free(0, h->ctx.dst_raw);
   free(h->ctx.ref_dst_raw);

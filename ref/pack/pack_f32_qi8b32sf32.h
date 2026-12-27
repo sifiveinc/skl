@@ -61,12 +61,13 @@ void skl_pack_f32_qi8b32sf32p1x32st_ref(size_t m, size_t k,
  *
  * @note Input and output buffers must not overlap.
  */
-void skl_pack_f32_qi8b32sf32_ref(
-    size_t m, size_t k, size_t m0, size_t k0, size_t m1, size_t k1,
-    const float *SKL_RESTRICT src, size_t src_rs, size_t src_cs,
-    void *SKL_RESTRICT dst, size_t dst_rs0_bytes, size_t dst_cs0_bytes,
-    size_t dst_rs1_bytes, size_t dst_cs1_bytes,
-    skl_qscale_location_t scale_location);
+void skl_pack_f32_qi8b32sf32_ref(size_t m, size_t k, size_t m0, size_t k0,
+                                 size_t m1, size_t k1,
+                                 const float *SKL_RESTRICT src, size_t src_rs,
+                                 size_t src_cs, void *SKL_RESTRICT dst,
+                                 size_t dst_rs0_bytes, size_t dst_cs0_bytes,
+                                 size_t dst_rs1_bytes, size_t dst_cs1_bytes,
+                                 skl_qscale_location_t scale_location);
 
 #if defined(__cplusplus)
 } // extern "C"

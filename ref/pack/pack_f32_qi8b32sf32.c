@@ -50,9 +50,8 @@ SKL_FUNC void skl_pack_f32_qi8b32sf32_ref(
         if (i0 < row_count) {
           float amax = 0.0f;
           for (size_t k0_index = 0; k0_index < col_count; ++k0_index) {
-            const float value =
-                src[(row_begin + i0) * src_rs +
-                    (col_begin + k0_index) * src_cs];
+            const float value = src[(row_begin + i0) * src_rs +
+                                    (col_begin + k0_index) * src_cs];
             const float abs_value = fabsf(value);
             if (abs_value > amax) {
               amax = abs_value;
@@ -66,9 +65,8 @@ SKL_FUNC void skl_pack_f32_qi8b32sf32_ref(
         for (size_t k0_index = 0; k0_index < k0; ++k0_index) {
           int8_t quantized = 0;
           if (i0 < row_count && k0_index < col_count) {
-            const float value =
-                src[(row_begin + i0) * src_rs +
-                    (col_begin + k0_index) * src_cs];
+            const float value = src[(row_begin + i0) * src_rs +
+                                    (col_begin + k0_index) * src_cs];
             quantized = (int8_t)roundf(value * id);
           }
           skl_memcpy(block + quant_offset + i0 * dst_rs0_bytes +

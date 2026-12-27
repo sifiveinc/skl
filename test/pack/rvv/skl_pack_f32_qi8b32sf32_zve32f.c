@@ -13,31 +13,30 @@
 #endif
 
 #define TEST                                                                   \
-  PACK_F32_QI8B32SF32P1X32ST_DEFAULTS,                                         \
-      .steps = {                                                               \
-          .init = pack_f32_qi8b32sf32p1x32st_init,                             \
-          .warmup = NULL,                                                      \
-          .execute = execute,                                                  \
-          .verify = pack_f32_qi8b32sf32p1x32st_verify,                         \
-          .report = pack_f32_qi8b32sf32p1x32st_test_report,                    \
-          .cleanup = pack_f32_qi8b32sf32p1x32st_cleanup,                       \
+  PACK_F32_QI8B32SF32_DEFAULTS, .steps = {                                     \
+                                    .init = pack_f32_qi8b32sf32_init,          \
+                                    .warmup = NULL,                            \
+                                    .execute = execute,                        \
+                                    .verify = pack_f32_qi8b32sf32_verify,      \
+                                    .report = pack_f32_qi8b32sf32_test_report, \
+                                    .cleanup = pack_f32_qi8b32sf32_cleanup,    \
   }
 
 #define BENCH                                                                  \
-  PACK_F32_QI8B32SF32P1X32ST_DEFAULTS,                                         \
+  PACK_F32_QI8B32SF32_DEFAULTS,                                                \
       .steps = {                                                               \
-          .init = pack_f32_qi8b32sf32p1x32st_init,                             \
+          .init = pack_f32_qi8b32sf32_init,                                    \
           .warmup = execute,                                                   \
           .execute = execute,                                                  \
           .verify = NULL,                                                      \
-          .report = pack_f32_qi8b32sf32p1x32st_benchmark_report,               \
-          .cleanup = pack_f32_qi8b32sf32p1x32st_cleanup,                       \
+          .report = pack_f32_qi8b32sf32_benchmark_report,                      \
+          .cleanup = pack_f32_qi8b32sf32_cleanup,                              \
   }
 
 static void execute(skl_test_t *t);
 
 // clang-format off
-static pack_f32_qi8b32sf32p1x32st_t tests[] = {
+static pack_f32_qi8b32sf32_t tests[] = {
 #ifdef SKL_ENABLE_BENCHMARKS
     {BENCH, .m = 1,  .k = 4096},
     {BENCH, .m = 32, .k = 4096},
@@ -91,13 +90,11 @@ static pack_f32_qi8b32sf32p1x32st_t tests[] = {
 
 static skl_test_suite_t suite = {.name = "skl_pack_f32_qi8b32sf32_zve32f",
                                  .num_tests = sizeof(tests) / sizeof(tests[0]),
-                                 .test_size =
-                                     sizeof(pack_f32_qi8b32sf32p1x32st_t),
+                                 .test_size = sizeof(pack_f32_qi8b32sf32_t),
                                  .tests = tests};
 
 static void execute(skl_test_t *t) {
-  const pack_f32_qi8b32sf32p1x32st_t *h =
-      (const pack_f32_qi8b32sf32p1x32st_t *)t->harness;
+  const pack_f32_qi8b32sf32_t *h = (const pack_f32_qi8b32sf32_t *)t->harness;
   if (h->partition_nth == 0) {
     skl_pack_f32_qi8b32sf32p1x32st_zve32f(h->m, h->k, h->ctx.src, h->ctx.rs,
                                           h->ctx.dst, h->ctx.dst_rs1_bytes);
