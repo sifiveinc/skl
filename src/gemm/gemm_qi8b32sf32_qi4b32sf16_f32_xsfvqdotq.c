@@ -58,6 +58,40 @@ load_qi8b32sf32p1x32st_scale_unaligned(const int8_t *block) {
   return scale;
 }
 
+/*
+ * Microkernel design notes (shared by the 3xm4 / 2xm4 / 1xm4 paths below):
+ *
+ * 1. Column-half nibble interleave (`nich`) -> zero-shuffle i8m4 unpack:
+ *    Each tile holds 4 consecutive K-elements for all n0 columns in
+ *    `tile_bytes = 2 * n0` bytes (`i8m2`). Each byte packs two signed 4-bit
+ *    weights from the same K position in paired columns (j, j + n0/2):
+ *
+ *      byte:  [ hi nibble: col j + n0/2 | lo nibble: col j ]
+ *
+ *    Decoding each half in place and concatenating (`vlmul_ext` + `vset`):
+ *
+ *      low  = vsll(packed,  4)  -> 16 * [ col 0,    ..., col n0/2-1 ]
+ *      high = vand(packed, -16) -> 16 * [ col n0/2, ..., col n0-1   ]
+ *      bvec = concat(low, high) -> 16 * [ col 0,    ..., col n0-1   ]
+ *
+ *    Every 4-byte group in `bvec` (`i8m4`) is now one output column's 4 K
+ *    weights, matching `sf.vqdot.vx` (`VLMAX(e32m4) = n0`) with no shuffles.
+ *
+ * 2. 16x sign-preserving decode with deferred 0.0625f (2^-4) rescaling:
+ *    `vsll 4` shifts the low nibble to bits [7:4] (zero-filling bits [3:0])
+ *    and `vand -16` masks out bits [3:0] of the high nibble. Both yield signed
+ *    `16 * w in [-128, 112]` in 1 instruction (saving `vsra 4`). Over a
+ *    32-element block, `|dot| <= 32 * 128 * 128 = 524,288` fits in `int32_t`
+ *    and is exact in FP32 (24-bit significand), so multiplying by `0.0625f`
+ *    after `vfcvt` only decrements the exponent by 4 with zero rounding error.
+ *
+ * 3. Register tiling and K-word unrolling (32 architectural RVV vregs):
+ *      3xm4 (2x K-unroll): result0..2 (12) + dot0..2 (12) + bvec0..1 (8) = 32
+ *      2xm4 (2x K-unroll): 2-row tail path
+ *      1xm4 (4x K-unroll): GEMV / 1-row tail with dual `dot0`/`dot1`
+ *                          accumulators for extra ILP along K
+ */
+
 // a is 4-byte aligned (with 4-byte-multiple rsa1_bytes) and b_panel is 4-byte
 // aligned
 SKL_FUNC_PRIVATE void
