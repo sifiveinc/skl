@@ -17,7 +17,7 @@ extern "C" {
 #endif
 
 /**
- * @brief RVV-based Q4_0 weight repacking kernel for Xsfvqdotq GEMM/GEMV.
+ * @brief RVV-based Q4_0 weight repacking kernel for Zvdot4a8i GEMM/GEMV.
  *
  * @param k - Logical number of rows in the weight matrix (must be a multiple
  *            of 32).
@@ -35,12 +35,12 @@ extern "C" {
  *                        a multiple of 4 for `n > n0`).
  *
  * Converts column-major GGML Q4_0 weights (`qu4b32sf16z8cp32x1cshnirh`) into
- * the VQDOT-friendly repacked weight format (`qi4b32sf16cp8x1cstp4xe8m1cnich`)
- * with target panel width `n0 = VLMAX(e8m1)`. Applies the `-8` zero-point
- * shift (`q_B = q_W - 8`), transforms row-half nibble interleaving (`nirh`)
- * into column-half nibble interleaving (`nich`), relocates FP16 scales from
- * record head to record tail bit-for-bit, and zero-pads tail N columns and
- * scales.
+ * the Zvdot4a8i-friendly repacked weight format
+ * (`qi4b32sf16cp8x1cstp4xe8m1cnich`) with target panel width `n0 =
+ * VLMAX(e8m1)`. Applies the `-8` zero-point shift (`q_B = q_W - 8`), transforms
+ * row-half nibble interleaving (`nirh`) into column-half nibble interleaving
+ * (`nich`), relocates FP16 scales from record head to record tail bit-for-bit,
+ * and zero-pads tail N columns and scales.
  *
  * Functionally equivalent to calling:
  * ```

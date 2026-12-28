@@ -232,10 +232,10 @@ skl_add_test(
   ""
 )
 skl_add_test(
-  skl_gemm_qi8b32sf32_qi4b32sf16_f32_xsfvqdotq
+  skl_gemm_qi8b32sf32_qi4b32sf16_f32_zvdot4a8i
   gemm/gemm_qi8b32sf32_qi4b32sf16_f32.c
-  gemm/xsfvqdotq/skl_gemm_qi8b32sf32_qi4b32sf16_f32_xsfvqdotq.c
-  "xsfvqdotq;zve32f;zvfh"
+  gemm/zvdot4a8i/skl_gemm_qi8b32sf32_qi4b32sf16_f32_zvdot4a8i.c
+  "zvdot4a8i;zve32f;zvfh"
   ""
 )
 skl_add_test(
