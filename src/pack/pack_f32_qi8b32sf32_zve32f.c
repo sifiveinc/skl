@@ -13,6 +13,23 @@
 
 #include "skl-common.h"
 
+/*
+ * Dynamic per-block symmetric int8 quantization (`f32 -> qi8b32sf32p1x32st`):
+ *
+ * Each 32-element FP32 block fits in one `vfloat32m8_t` and is packed into a
+ * 36-byte trailing-scale record:
+ *
+ *   [ 32 x int8_t quants (bytes 0..31) | float scale d (bytes 32..35) ]
+ *
+ * Per-block steps:
+ *   1. Find `amax = max(|x[0..31]|)` via `vfabs` + `vfredmax` (seeded with 0).
+ *   2. Compute `d = amax / 127.0f` and `id = (d != 0) ? 1.0f / d : 0.0f`
+ *      (all-zero blocks emit `d = 0` and zero quants, avoiding 0/0).
+ *   3. Scale `v_x * id`, round with `__RISCV_FRM_RMM` (round-to-nearest, ties
+ *      away from zero, matching C `roundf()`) while narrowing `f32m8 -> i16m4`,
+ *      then narrow `i16m4 -> i8m2` and store the 32 quantized bytes.
+ */
+
 // dst is 4-byte aligned and (m <= 1 || dst_rs1_bytes is a multiple of 4)
 SKL_FUNC_PRIVATE void skl_pack_f32_qi8b32sf32p1x32st_aligned_zve32f(
     size_t m, size_t k, const float *SKL_RESTRICT src, size_t rs,
