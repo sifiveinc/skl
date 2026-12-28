@@ -59,15 +59,15 @@ The schemas used here are:
   example, a GGML Q4_0 record contains one FP16 scale and one 32-value
   quantization block.
 
-- **Strip:** An inner sub-block of a record. In the repacked VQDOT layout, a
+- **Strip:** An inner sub-block of a record. In the repacked Zvdot4a8i layout, a
   strip contains 4 K rows and `n0` N columns of 4-bit values. Eight strips make
   one 32-row record.
 
 - **Panel:** A group of columns stored and processed together. In the repacked
-  VQDOT layout, one panel contains `n0` logical N columns and spans the K
+  Zvdot4a8i layout, one panel contains `n0` logical N columns and spans the K
   dimension. A matrix with N columns has `ceil(N / n0)` panels.
 
-In the repacked VQDOT layout, the physical hierarchy is:
+In the repacked Zvdot4a8i layout, the physical hierarchy is:
 
 ```text
 panel -> records along K -> eight strips per record -> packed values
@@ -144,7 +144,7 @@ buffer_bytes = N * (K / 32) * 18
 
 As a logical `[K,N]` matrix this is column-major record storage, giving the layout `cp32x1cshnirh`.
 
-### Repacked VQDOT weight layout
+### Repacked Zvdot4a8i weight layout
 
 The target layout groups `n0 = VLMAX(e8m1) = VLEN_bits / 8` logical columns into panels. For each record in a panel, the 32-row K-range is stored as eight 4-row strips followed by `n0` FP16 scales:
 
@@ -152,7 +152,7 @@ The target layout groups `n0 = VLMAX(e8m1) = VLEN_bits / 8` logical columns into
 record = strip[0] ... strip[7] scale[0] ... scale[n0-1]
 ```
 
-Each strip contains `4 x n0` signed 4-bit values, stored as `2 * n0` bytes. Within a strip, values are column-major and `nich` pairs columns `j` and `j + n0/2` into `(high | low)` nibbles. The 4-row groups keep consecutive K values contiguous for `xsfvqdotq`.
+Each strip contains `4 x n0` signed 4-bit values, stored as `2 * n0` bytes. Within a strip, values are column-major and `nich` pairs columns `j` and `j + n0/2` into `(high | low)` nibbles. The 4-row groups keep consecutive K values contiguous for `zvdot4a8i`.
 
 The two packing layers are:
 

@@ -65,7 +65,7 @@ Here `n0 = VLMAX(e8m1) = VLEN_bits / 8` is queried at runtime. The complete layo
 One public entry point handles all logical row counts, including `m == 1`:
 
 ```c
-void skl_gemm_a1b01_qi8b32sf32p1x32st_qi4b32sf16cp8x1cstp4xe8m1cnich_f32_xsfvqdotq(
+void skl_gemm_a1b01_qi8b32sf32p1x32st_qi4b32sf16cp8x1cstp4xe8m1cnich_f32_zvdot4a8i(
     size_t m, size_t n, size_t k,
     const void *a, size_t rsa1_bytes,
     const void *b, size_t csb2_bytes,
@@ -98,7 +98,7 @@ for (size_t k0 = 0; k0 < K; k0 += K_TILE) {
   const size_t kt = (K - k0) < K_TILE ? (K - k0) : K_TILE;
   const size_t kb = k0 / 32;
 
-  skl_gemm_a1b01_qi8b32sf32p1x32st_qi4b32sf16cp8x1cstp4xe8m1cnich_f32_xsfvqdotq(
+  skl_gemm_a1b01_qi8b32sf32p1x32st_qi4b32sf16cp8x1cstp4xe8m1cnich_f32_zvdot4a8i(
       M, N, kt,
       (const uint8_t *)a_quant + kb * layout_a.cs_bytes,
       layout_a.rs_bytes,
@@ -163,7 +163,7 @@ skl_pack_qu4b32sf16z8cp32x1cshnirh_qi4b32sf16cp8x1cstp4xe8m1cnich_zve32x(
 skl_pack_f32_qi8b32sf32p1x32st_zve32f(
     M, K, a_f32, K, a_quant, layout_a.rs_bytes);
 
-skl_gemm_a1b01_qi8b32sf32p1x32st_qi4b32sf16cp8x1cstp4xe8m1cnich_f32_xsfvqdotq(
+skl_gemm_a1b01_qi8b32sf32p1x32st_qi4b32sf16cp8x1cstp4xe8m1cnich_f32_zvdot4a8i(
     M, N, K, a_quant, layout_a.rs_bytes,
     b_pack, layout_b.cs_bytes, c_f32, N, false);
 ```

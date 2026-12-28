@@ -5,8 +5,8 @@
 
 #pragma once
 
-#if !defined(__riscv_xsfvqdotq)
-#error This source file requires compiler support for the Xsfvqdotq extension.
+#if !defined(__riscv_zvdot4a8i)
+#error This source file requires compiler support for the Zvdot4a8i extension.
 #endif
 
 #if !defined(__riscv_zve32f)
@@ -26,7 +26,7 @@ extern "C" {
 #endif
 
 /**
- * @brief Xsfvqdotq blockwise quantized GEMM/GEMV (`qi8b32sf32` x `qi4b32sf16`
+ * @brief Zvdot4a8i blockwise quantized GEMM/GEMV (`qi8b32sf32` x `qi4b32sf16`
  * -> `f32`).
  *
  * @param m - Logical number of rows in matrices A and C.
@@ -48,7 +48,7 @@ extern "C" {
  *                if `true`, accumulates into C (`C += A * B`).
  *
  * Computes `C = A * B` (`accum == false`) or `C += A * B` (`accum == true`)
- * using SiFive Xsfvqdotq 4-element 8-bit dot products (`sf.vqdot.vx`) with
+ * using RISC-V Zvdot4a8i 4-element 8-bit dot products (`vdot4a.vx`) with
  * per-32-element blockwise FP32/FP16 dequantization. Dispatches internally to
  * 3-row, 2-row, and 1-row (GEMV) register-tiled microkernels across panels of
  * width `n0 = VLMAX(e8m1) = VLMAX(e32m4)`.
@@ -74,7 +74,7 @@ extern "C" {
  *
  * @note Buffers `a`, `b`, and `c` must not overlap.
  */
-void skl_gemm_a1b01_qi8b32sf32p1x32st_qi4b32sf16cp8x1cstp4xe8m1cnich_f32_xsfvqdotq(
+void skl_gemm_a1b01_qi8b32sf32p1x32st_qi4b32sf16cp8x1cstp4xe8m1cnich_f32_zvdot4a8i(
     size_t m, size_t n, size_t k, const void *SKL_RESTRICT a, size_t rsa1_bytes,
     const void *SKL_RESTRICT b, size_t csb2_bytes, float *SKL_RESTRICT c,
     size_t rsc, bool accum);

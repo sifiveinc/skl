@@ -11,8 +11,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#if !defined(__riscv_xsfvqdotq)
-#error This file requires the Xsfvqdotq extension
+#if !defined(__riscv_zvdot4a8i)
+#error This file requires the Zvdot4a8i extension
 #endif
 
 #if !defined(__riscv_zve32f)
@@ -66,12 +66,12 @@ typedef enum {
 typedef struct {
   gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_t base;
   n_mode_t n_mode;
-} gemm_vqdot_case_t;
+} gemm_zvdot4a8i_case_t;
 
 static void execute(skl_test_t *t);
 
 // clang-format off
-static gemm_vqdot_case_t cases[] = {
+static gemm_zvdot4a8i_case_t cases[] = {
 #ifdef SKL_ENABLE_BENCHMARKS
     {{BENCH, .m = 1,  .n = 128, .k = 1024}, N_LITERAL},
     {{BENCH, .m = 3,  .n = 128, .k = 1024}, N_LITERAL},
@@ -179,9 +179,9 @@ static gemm_vqdot_case_t cases[] = {
 // clang-format on
 
 static skl_test_suite_t suite = {
-    .name = "skl_gemm_qi8b32sf32_qi4b32sf16_f32_xsfvqdotq",
+    .name = "skl_gemm_qi8b32sf32_qi4b32sf16_f32_zvdot4a8i",
     .num_tests = sizeof(cases) / sizeof(cases[0]),
-    .test_size = sizeof(gemm_vqdot_case_t),
+    .test_size = sizeof(gemm_zvdot4a8i_case_t),
     .tests = cases};
 
 static void execute(skl_test_t *t) {
@@ -195,7 +195,7 @@ static void execute(skl_test_t *t) {
       const size_t n_begin = p * h->n0;
       const size_t n_rem = h->n - n_begin;
       const size_t n_slice = n_rem < h->n0 ? n_rem : h->n0;
-      skl_gemm_a1b01_qi8b32sf32p1x32st_qi4b32sf16cp8x1cstp4xe8m1cnich_f32_xsfvqdotq(
+      skl_gemm_a1b01_qi8b32sf32p1x32st_qi4b32sf16cp8x1cstp4xe8m1cnich_f32_zvdot4a8i(
           h->m, n_slice, h->k, h->ctx.a, h->ctx.rsa1_bytes,
           h->ctx.b + p * h->ctx.csb2_bytes, h->ctx.csb2_bytes,
           h->ctx.c + n_begin, h->ctx.rsc, h->accum);
@@ -213,7 +213,7 @@ static void execute(skl_test_t *t) {
       const size_t k_rem = h->k - k0;
       const size_t kt = k_rem < h->k_tile ? k_rem : h->k_tile;
       const size_t kb = k0 / qblock_len;
-      skl_gemm_a1b01_qi8b32sf32p1x32st_qi4b32sf16cp8x1cstp4xe8m1cnich_f32_xsfvqdotq(
+      skl_gemm_a1b01_qi8b32sf32p1x32st_qi4b32sf16cp8x1cstp4xe8m1cnich_f32_zvdot4a8i(
           h->m, h->n, kt, h->ctx.a + kb * a_record_bytes, h->ctx.rsa1_bytes,
           h->ctx.b + kb * b_bytes_per_col * h->n0, h->ctx.csb2_bytes, h->ctx.c,
           h->ctx.rsc, h->accum || k0 > 0);
@@ -222,7 +222,7 @@ static void execute(skl_test_t *t) {
   }
 
   // Branch 3: Standard single full-matrix call over the entire (m, n, k).
-  skl_gemm_a1b01_qi8b32sf32p1x32st_qi4b32sf16cp8x1cstp4xe8m1cnich_f32_xsfvqdotq(
+  skl_gemm_a1b01_qi8b32sf32p1x32st_qi4b32sf16cp8x1cstp4xe8m1cnich_f32_zvdot4a8i(
       h->m, h->n, h->k, h->ctx.a, h->ctx.rsa1_bytes, h->ctx.b,
       h->ctx.csb2_bytes, h->ctx.c, h->ctx.rsc, h->accum);
 }
