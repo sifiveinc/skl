@@ -1379,6 +1379,7 @@ skl_gemm_inner_loop_2x2_f32rcptex1c_f32rcp1xte_f32_xsfmm32a32f(
 
 /* Computes A * B (accum == false) or C + A * B (accum == true) and applies a
  * fused kernel.
+ *  - tile_load: function used to load C into the tile state when accum == true
  *  - m1, n1: tiling dimensions
  *  - inner_loop: inner loop function used to compute A * B (or A^T * B^T if
  *    m1 > n1)
