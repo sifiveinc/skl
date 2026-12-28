@@ -129,7 +129,7 @@ skl_layout_qu4b32sf16z8cp32x1cshnirh(size_t k, size_t n,
 
 /**
  * @brief Query layout metadata for repacked 4-bit weights
- * (`qi4b32sf16cp8x1cstp4xe8m1cnich`) for an explicit panel width `n0`.
+ * (`qi4b32sf16cp8x1cstp4xn0cnich`) for an explicit panel width `n0`.
  *
  * @param k - Logical row count (must be a multiple of 32).
  * @param n - Logical column count.
@@ -144,8 +144,8 @@ skl_layout_qu4b32sf16z8cp32x1cshnirh(size_t k, size_t n,
  * `n0` is invalid, or any byte count overflows `size_t`.
  */
 static inline bool
-skl_layout_qi4b32sf16cp8x1cstp4xe8m1cnich(size_t k, size_t n, size_t n0,
-                                          skl_matrix_layout_t *out) {
+skl_layout_qi4b32sf16cp8x1cstp4xn0cnich(size_t k, size_t n, size_t n0,
+                                        skl_matrix_layout_t *out) {
   const size_t qblock_len = 32;
   const size_t bytes_per_col = qblock_len / 2 + sizeof(uint16_t);
 
@@ -190,12 +190,12 @@ skl_layout_qi4b32sf16cp8x1cstp4xe8m1cnich(size_t k, size_t n, size_t n0,
  * @param out - Output layout metadata structure.
  *
  * Queries panel width `n0 = VLMAX(e8m1)` at runtime and delegates to
- * `skl_layout_qi4b32sf16cp8x1cstp4xe8m1cnich`.
+ * `skl_layout_qi4b32sf16cp8x1cstp4xn0cnich`.
  */
 static inline bool
 skl_layout_qi4b32sf16cp8x1cstp4xe8m1cnich_zve32x(size_t k, size_t n,
                                                  skl_matrix_layout_t *out) {
-  return skl_layout_qi4b32sf16cp8x1cstp4xe8m1cnich(
-      k, n, __riscv_vsetvlmax_e8m1(), out);
+  return skl_layout_qi4b32sf16cp8x1cstp4xn0cnich(k, n, __riscv_vsetvlmax_e8m1(),
+                                                 out);
 }
 #endif

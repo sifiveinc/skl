@@ -5,7 +5,7 @@
 
 /**
  * @brief Test and benchmark harness for Q4_0 weight repacking
- * (`qu4b32sf16z8cp32x1cshnirh` -> `qi4b32sf16cp8x1cstp4xe8m1cnich`).
+ * (`qu4b32sf16z8cp32x1cshnirh` -> `qi4b32sf16cp8x1cstp4xn0cnich`).
  */
 
 #pragma once

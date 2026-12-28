@@ -10,7 +10,7 @@
 #include <stdint.h>
 
 SKL_FUNC void
-skl_gemm_a1b01_qi8b32sf32p1x32st_qi4b32sf16cp8x1cstp4xe8m1cnich_f32_ref(
+skl_gemm_a1b01_qi8b32sf32p1x32st_qi4b32sf16cp8x1cstp4xn0cnich_f32_ref(
     size_t m, size_t n, size_t k, size_t n0, const void *SKL_RESTRICT a,
     size_t rsa1_bytes, const void *SKL_RESTRICT b, size_t csb2_bytes,
     float *SKL_RESTRICT c, size_t rsc, bool accum) {

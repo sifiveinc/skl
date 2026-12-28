@@ -48,7 +48,7 @@ void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_init(skl_test_t *t) {
                    skl_layout_qi8b32sf32p1x32st(h->m, h->k, &a_layout));
   SKL_TEST_REQUIRE(
       t, init_status,
-      skl_layout_qi4b32sf16cp8x1cstp4xe8m1cnich(h->k, h->n, h->n0, &b_layout));
+      skl_layout_qi4b32sf16cp8x1cstp4xn0cnich(h->k, h->n, h->n0, &b_layout));
   if (h->k_tile > 0) {
     SKL_TEST_REQUIRE(t, init_status, h->k_tile % GEMM_QBLOCK_LEN == 0);
   }
@@ -149,7 +149,7 @@ void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_init(skl_test_t *t) {
       }
     }
 
-    skl_pack_qu4b32sf16z8cp32x1cshnirh_qi4b32sf16cp8x1cstp4xe8m1cnich_ref(
+    skl_pack_qu4b32sf16z8cp32x1cshnirh_qi4b32sf16cp8x1cstp4xn0cnich_ref(
         h->k, h->n, h->n0, h->ctx.weights, h->ctx.src_cs1_bytes, h->ctx.b,
         h->ctx.csb2_bytes);
 
@@ -215,7 +215,7 @@ void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_verify(skl_test_t *t) {
 
   // Compute reference result (matching K-tiling boundaries if configured)
   if (h->k_tile == 0 || h->k == 0) {
-    skl_gemm_a1b01_qi8b32sf32p1x32st_qi4b32sf16cp8x1cstp4xe8m1cnich_f32_ref(
+    skl_gemm_a1b01_qi8b32sf32p1x32st_qi4b32sf16cp8x1cstp4xn0cnich_f32_ref(
         h->m, h->n, h->k, h->n0, h->ctx.a, h->ctx.rsa1_bytes, h->ctx.b,
         h->ctx.csb2_bytes, h->ctx.ref_c, h->ctx.rsc, h->accum);
   } else {
@@ -223,7 +223,7 @@ void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_verify(skl_test_t *t) {
       const size_t k_rem = h->k - k0;
       const size_t kt = k_rem < h->k_tile ? k_rem : h->k_tile;
       const size_t kb = k0 / GEMM_QBLOCK_LEN;
-      skl_gemm_a1b01_qi8b32sf32p1x32st_qi4b32sf16cp8x1cstp4xe8m1cnich_f32_ref(
+      skl_gemm_a1b01_qi8b32sf32p1x32st_qi4b32sf16cp8x1cstp4xn0cnich_f32_ref(
           h->m, h->n, kt, h->n0, h->ctx.a + kb * GEMM_A_RECORD_BYTES,
           h->ctx.rsa1_bytes, h->ctx.b + kb * GEMM_B_BYTES_PER_COL * h->n0,
           h->ctx.csb2_bytes, h->ctx.ref_c, h->ctx.rsc, h->accum || k0 > 0);

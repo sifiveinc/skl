@@ -5,7 +5,7 @@
 
 /**
  * @brief Test and benchmark harness for blockwise quantized GEMM/GEMV
- * (`qi8b32sf32p1x32st` x `qi4b32sf16cp8x1cstp4xe8m1cnich` -> `f32`).
+ * (`qi8b32sf32p1x32st` x `qi4b32sf16cp8x1cstp4xn0cnich` -> `f32`).
  */
 
 #pragma once

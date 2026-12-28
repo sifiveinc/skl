@@ -44,7 +44,7 @@ extern "C" {
  *
  * Functionally equivalent to calling:
  * ```
- * skl_pack_qu4b32sf16z8cp32x1cshnirh_qi4b32sf16cp8x1cstp4xe8m1cnich_ref(
+ * skl_pack_qu4b32sf16z8cp32x1cshnirh_qi4b32sf16cp8x1cstp4xn0cnich_ref(
  *     k, n, __riscv_vsetvlmax_e8m1(),
  *     src, src_cs1_bytes,
  *     dst, dst_cs2_bytes

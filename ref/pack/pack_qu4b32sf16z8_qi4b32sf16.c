@@ -8,7 +8,7 @@
 #include <stdint.h>
 
 SKL_FUNC void
-skl_pack_qu4b32sf16z8cp32x1cshnirh_qi4b32sf16cp8x1cstp4xe8m1cnich_ref(
+skl_pack_qu4b32sf16z8cp32x1cshnirh_qi4b32sf16cp8x1cstp4xn0cnich_ref(
     size_t k, size_t n, size_t n0, const void *SKL_RESTRICT src,
     size_t src_cs1_bytes, void *SKL_RESTRICT dst, size_t dst_cs2_bytes) {
   if (k == 0 || n == 0) {

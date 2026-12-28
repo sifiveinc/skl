@@ -58,9 +58,9 @@ void pack_qu4b32sf16z8_qi4b32sf16_init(skl_test_t *t) {
   SKL_TEST_REQUIRE(
       t, init_status,
       skl_layout_qu4b32sf16z8cp32x1cshnirh(h->k, h->n, &src_layout));
-  SKL_TEST_REQUIRE(t, init_status,
-                   skl_layout_qi4b32sf16cp8x1cstp4xe8m1cnich(h->k, h->n, h->n0,
-                                                             &dst_layout));
+  SKL_TEST_REQUIRE(
+      t, init_status,
+      skl_layout_qi4b32sf16cp8x1cstp4xn0cnich(h->k, h->n, h->n0, &dst_layout));
   if (t->status.init_status != SKL_TEST_PASS) {
     return;
   }
@@ -151,7 +151,7 @@ void pack_qu4b32sf16z8_qi4b32sf16_verify(skl_test_t *t) {
   const pack_qu4b32sf16z8_qi4b32sf16_t *h =
       (const pack_qu4b32sf16z8_qi4b32sf16_t *)t->harness;
 
-  skl_pack_qu4b32sf16z8cp32x1cshnirh_qi4b32sf16cp8x1cstp4xe8m1cnich_ref(
+  skl_pack_qu4b32sf16z8cp32x1cshnirh_qi4b32sf16cp8x1cstp4xn0cnich_ref(
       h->k, h->n, h->n0, h->ctx.src, h->ctx.src_cs1_bytes, h->ctx.ref_dst,
       h->ctx.dst_cs2_bytes);
 

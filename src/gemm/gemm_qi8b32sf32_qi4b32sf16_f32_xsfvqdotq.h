@@ -58,7 +58,7 @@ extern "C" {
  *
  * Functionally equivalent to calling:
  * ```
- * skl_gemm_a1b01_qi8b32sf32p1x32st_qi4b32sf16cp8x1cstp4xe8m1cnich_f32_ref(
+ * skl_gemm_a1b01_qi8b32sf32p1x32st_qi4b32sf16cp8x1cstp4xn0cnich_f32_ref(
  *     m, n, k, __riscv_vsetvlmax_e8m1(),
  *     a, rsa1_bytes,
  *     b, csb2_bytes,
