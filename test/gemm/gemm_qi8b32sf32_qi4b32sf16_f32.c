@@ -55,6 +55,29 @@ static bool same_f32(float actual, float expected) {
   return actual == expected || (actual == 0.0f && expected == 0.0f);
 }
 
+// The scale table deliberately includes signed zero, positive and negative
+// values, and several magnitudes. The A and B helpers use different index
+// patterns so row/column and K-block scale placement errors are observable.
+static const float gemm_test_scales[GEMM_TEST_SCALE_COUNT] = {
+    0.0f, -0.0f, 0.125f, -0.375f, 1.5f, -2.25f, 0.03125f};
+
+static float gemm_test_a_scale(size_t row, size_t kb) {
+  const size_t index =
+      (row + GEMM_TEST_A_SCALE_KB_STEP * kb + GEMM_TEST_A_SCALE_PHASE) %
+      GEMM_TEST_SCALE_COUNT;
+  return (float)(_Float16)gemm_test_scales[index];
+}
+
+static _Float16 gemm_test_b_scale(size_t col, size_t kb, bool boundaries) {
+  const size_t index =
+      boundaries
+          ? GEMM_TEST_B_SCALE_BOUNDARY_OFFSET +
+                (col + GEMM_TEST_B_SCALE_KB_STEP * kb) %
+                    GEMM_TEST_B_SCALE_BOUNDARY_COUNT
+          : (col + GEMM_TEST_B_SCALE_KB_STEP * kb) % GEMM_TEST_SCALE_COUNT;
+  return (_Float16)gemm_test_scales[index];
+}
+
 void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_init(skl_test_t *t) {
   gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_t *h =
       (gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_t *)t->harness;
@@ -117,13 +140,6 @@ void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_init(skl_test_t *t) {
     }
   }
 
-  // The scale table deliberately includes signed zero, positive and negative
-  // values, and several magnitudes. A scales vary by row and K block; the
-  // FP16 round-trip keeps the generated FP32 values representative of scales
-  // produced alongside low-precision quantization.
-  static const float scales[GEMM_TEST_SCALE_COUNT] = {
-      0.0f, -0.0f, 0.125f, -0.375f, 1.5f, -2.25f, 0.03125f};
-
   if (!h->null_ab && h->m > 0 && h->n > 0 && h->k > 0) {
     const size_t a_bytes = h->m * h->ctx.rsa1_bytes;
     const size_t b_bytes = h->ctx.panels * h->ctx.csb2_bytes;
@@ -150,12 +166,7 @@ void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_init(skl_test_t *t) {
       for (size_t kb = 0; kb < h->ctx.kb_count; ++kb) {
         int8_t *const block =
             a_i8 + row * h->ctx.rsa1_bytes + kb * GEMM_A_RECORD_BYTES;
-        // Vary the scale across rows and K blocks while remaining
-        // deterministic: index = (row + 2 * kb + 3) mod scale_count.
-        const float d = (float)(_Float16)scales[
-            (row + GEMM_TEST_A_SCALE_KB_STEP * kb +
-             GEMM_TEST_A_SCALE_PHASE) %
-            GEMM_TEST_SCALE_COUNT];
+        const float d = gemm_test_a_scale(row, kb);
         memcpy(block + GEMM_QBLOCK_LEN, &d, sizeof(d));
         for (size_t i = 0; i < GEMM_QBLOCK_LEN; ++i) {
           if (h->boundaries) {
@@ -223,15 +234,8 @@ void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_init(skl_test_t *t) {
         for (size_t local_col = 0; local_col < h->n0; ++local_col) {
           const size_t col = panel_begin + local_col;
           // B scales are stored as FP16 values immediately after the packed
-          // QI4 payload. The ordinary pattern varies by column and K block;
-          // boundary tests use a five-value subset with a nonzero phase.
-          const _Float16 d =
-              h->boundaries
-                  ? (_Float16)scales[GEMM_TEST_B_SCALE_BOUNDARY_OFFSET +
-                                     (col + GEMM_TEST_B_SCALE_KB_STEP * kb) %
-                                         GEMM_TEST_B_SCALE_BOUNDARY_COUNT]
-                  : (_Float16)scales[(col + GEMM_TEST_B_SCALE_KB_STEP * kb) %
-                                     GEMM_TEST_SCALE_COUNT];
+          // QI4 payload.
+          const _Float16 d = gemm_test_b_scale(col, kb, h->boundaries);
           memcpy(record + quant_bytes + local_col * sizeof(d), &d, sizeof(d));
         }
       }
