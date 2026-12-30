@@ -428,6 +428,13 @@ skl_add_test(
   ""
 )
 skl_add_test(
+  skl_pack_qu4b32sf16z8_qi4b32sf16_zve32x
+  pack/pack_qu4b32sf16z8_qi4b32sf16.c
+  pack/rvv/skl_pack_qu4b32sf16z8_qi4b32sf16_zve32x.c
+  "zve32x"
+  ""
+)
+skl_add_test(
   skl_sigmoid_bf16_zve32f
   elementwise/unary_bf16.c
   sigmoid/sigmoid_bf16_zve32f.c
