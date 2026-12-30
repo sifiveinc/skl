@@ -82,6 +82,7 @@
 #include "ref/pack/pack_e16rc_e16rcprc.h"
 #include "ref/pack/pack_e32rc_e32rcprc.h"
 #include "ref/pack/pack_e8rc_e8rcprc.h"
+#include "ref/pack/pack_f32_qi8b32sf32.h"
 #include "ref/pack/transpose_e16.h"
 #include "ref/pack/transpose_e32.h"
 #include "ref/pack/transpose_e8.h"
