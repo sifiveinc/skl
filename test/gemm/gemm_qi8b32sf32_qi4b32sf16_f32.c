@@ -78,6 +78,33 @@ static _Float16 gemm_test_b_scale(size_t col, size_t kb, bool boundaries) {
   return (_Float16)gemm_test_scales[index];
 }
 
+static int8_t gemm_test_qi8_value(size_t i, size_t row, size_t kb,
+                                  bool boundaries, bool full_range) {
+  if (boundaries) {
+    // Use the two int8 endpoints to exercise saturation-adjacent products and
+    // make alternating blocks easy to distinguish.
+    return (row + kb) % 2 == 0 ? -128 : 127;
+  }
+
+  if (full_range) {
+    // Cover the complete int8 range with a deterministic value pattern
+    // instead of relying on a random seed.
+    return (int8_t)((int)((GEMM_TEST_A_Q8_FULL_I_STEP * i +
+                           GEMM_TEST_A_Q8_FULL_ROW_STEP * row +
+                           GEMM_TEST_A_Q8_FULL_KB_STEP * kb) %
+                          GEMM_TEST_A_Q8_FULL_MODULUS) -
+                    GEMM_TEST_A_Q8_FULL_OFFSET);
+  }
+
+  // Keep the default pattern in a smaller range for ordinary non-boundary
+  // tests while varying with position, row, and block.
+  return (int8_t)(((GEMM_TEST_A_Q8_DEFAULT_I_STEP * i +
+                    GEMM_TEST_A_Q8_DEFAULT_ROW_STEP * row +
+                    GEMM_TEST_A_Q8_DEFAULT_KB_STEP * kb) %
+                   GEMM_TEST_A_Q8_DEFAULT_MODULUS) -
+                   GEMM_TEST_A_Q8_DEFAULT_OFFSET);
+}
+
 void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_init(skl_test_t *t) {
   gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_t *h =
       (gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_t *)t->harness;
@@ -169,29 +196,8 @@ void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_init(skl_test_t *t) {
         const float d = gemm_test_a_scale(row, kb);
         memcpy(block + GEMM_QBLOCK_LEN, &d, sizeof(d));
         for (size_t i = 0; i < GEMM_QBLOCK_LEN; ++i) {
-          if (h->boundaries) {
-            // Use the two int8 endpoints to exercise saturation-adjacent
-            // products and make alternating blocks easy to distinguish.
-            block[i] = (row + kb) % 2 == 0 ? -128 : 127;
-          } else if (h->direct_q8_input) {
-            // Cover the complete int8 range with a deterministic value
-            // pattern instead of relying on a random seed.
-            block[i] =
-                (int8_t)((int)((GEMM_TEST_A_Q8_FULL_I_STEP * i +
-                                GEMM_TEST_A_Q8_FULL_ROW_STEP * row +
-                                GEMM_TEST_A_Q8_FULL_KB_STEP * kb) %
-                               GEMM_TEST_A_Q8_FULL_MODULUS) -
-                         GEMM_TEST_A_Q8_FULL_OFFSET);
-          } else {
-            // Keep the default pattern in a smaller range for ordinary
-            // non-boundary tests while varying with position, row, and block.
-            block[i] =
-                (int8_t)(((GEMM_TEST_A_Q8_DEFAULT_I_STEP * i +
-                           GEMM_TEST_A_Q8_DEFAULT_ROW_STEP * row +
-                           GEMM_TEST_A_Q8_DEFAULT_KB_STEP * kb) %
-                          GEMM_TEST_A_Q8_DEFAULT_MODULUS) -
-                         GEMM_TEST_A_Q8_DEFAULT_OFFSET);
-          }
+          block[i] = gemm_test_qi8_value(i, row, kb, h->boundaries,
+                                         h->direct_q8_input);
         }
       }
     }
