@@ -69,12 +69,11 @@ static float gemm_test_a_scale(size_t row, size_t kb) {
 }
 
 static _Float16 gemm_test_b_scale(size_t col, size_t kb, bool boundaries) {
-  const size_t index =
-      boundaries
-          ? GEMM_TEST_B_SCALE_BOUNDARY_OFFSET +
-                (col + GEMM_TEST_B_SCALE_KB_STEP * kb) %
-                    GEMM_TEST_B_SCALE_BOUNDARY_COUNT
-          : (col + GEMM_TEST_B_SCALE_KB_STEP * kb) % GEMM_TEST_SCALE_COUNT;
+  const size_t index = boundaries ? GEMM_TEST_B_SCALE_BOUNDARY_OFFSET +
+                                        (col + GEMM_TEST_B_SCALE_KB_STEP * kb) %
+                                            GEMM_TEST_B_SCALE_BOUNDARY_COUNT
+                                  : (col + GEMM_TEST_B_SCALE_KB_STEP * kb) %
+                                        GEMM_TEST_SCALE_COUNT;
   return (_Float16)gemm_test_scales[index];
 }
 
@@ -102,7 +101,7 @@ static int8_t gemm_test_qi8_value(size_t i, size_t row, size_t kb,
                     GEMM_TEST_A_Q8_DEFAULT_ROW_STEP * row +
                     GEMM_TEST_A_Q8_DEFAULT_KB_STEP * kb) %
                    GEMM_TEST_A_Q8_DEFAULT_MODULUS) -
-                   GEMM_TEST_A_Q8_DEFAULT_OFFSET);
+                  GEMM_TEST_A_Q8_DEFAULT_OFFSET);
 }
 
 static uint8_t gemm_test_qi4_nibble(size_t col, size_t k, size_t kb,
@@ -121,12 +120,11 @@ static uint8_t gemm_test_qi4_nibble(size_t col, size_t k, size_t kb,
 }
 
 static void gemm_test_store_qi4_nich(uint8_t *record, size_t half_width,
-                                     size_t local_col, size_t k,
-                                     uint8_t low, uint8_t high) {
+                                     size_t local_col, size_t k, uint8_t low,
+                                     uint8_t high) {
   const size_t group = k / 4;
   const size_t lane = k % 4;
-  uint8_t *const out =
-      record + group * (4 * half_width) + local_col * 4 + lane;
+  uint8_t *const out = record + group * (4 * half_width) + local_col * 4 + lane;
   *out = (uint8_t)(low | (high << 4U));
 }
 
@@ -233,8 +231,7 @@ void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_init(skl_test_t *t) {
       const size_t panel_begin = panel * h->n0;
       uint8_t *const panel_dst = h->ctx.b + panel * h->ctx.csb2_bytes;
       for (size_t kb = 0; kb < h->ctx.kb_count; ++kb) {
-        uint8_t *const record =
-            panel_dst + kb * GEMM_B_BYTES_PER_COL * h->n0;
+        uint8_t *const record = panel_dst + kb * GEMM_B_BYTES_PER_COL * h->n0;
         for (size_t k = 0; k < GEMM_QBLOCK_LEN; ++k) {
           for (size_t local_col = 0; local_col < half_width; ++local_col) {
             // NICH stores two signed QI4 values in each byte. The low nibble
@@ -245,7 +242,7 @@ void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_init(skl_test_t *t) {
             const uint8_t low = gemm_test_qi4_nibble(low_col, k, kb, false);
             const uint8_t high = gemm_test_qi4_nibble(high_col, k, kb, true);
             gemm_test_store_qi4_nich(record, half_width, local_col, k, low,
-                                      high);
+                                     high);
           }
         }
         for (size_t local_col = 0; local_col < h->n0; ++local_col) {
@@ -302,7 +299,6 @@ void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_verify(skl_test_t *t) {
       return;
     }
   }
-
 }
 
 void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_test_report(skl_test_t *t) {
