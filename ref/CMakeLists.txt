@@ -37,6 +37,7 @@ add_library(${SKL_REF}
     pack/pack_e16rc_e16rcprc.c
     pack/pack_e32rc_e32rcprc.c
     pack/pack_e8rc_e8rcprc.c
+    pack/pack_qu4b32sf16z8_qi4b32sf16.c
     pack/transpose_e16.c
     pack/transpose_e32.c
     pack/transpose_e8.c
