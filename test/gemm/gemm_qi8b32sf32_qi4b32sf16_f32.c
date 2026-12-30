@@ -120,6 +120,16 @@ static uint8_t gemm_test_qi4_nibble(size_t col, size_t k, size_t kb,
                    GEMM_TEST_QI4_MASK);
 }
 
+static void gemm_test_store_qi4_nich(uint8_t *record, size_t half_width,
+                                     size_t local_col, size_t k,
+                                     uint8_t low, uint8_t high) {
+  const size_t group = k / 4;
+  const size_t lane = k % 4;
+  uint8_t *const out =
+      record + group * (4 * half_width) + local_col * 4 + lane;
+  *out = (uint8_t)(low | (high << 4U));
+}
+
 void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_init(skl_test_t *t) {
   gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_t *h =
       (gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_t *)t->harness;
@@ -225,24 +235,17 @@ void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_init(skl_test_t *t) {
       for (size_t kb = 0; kb < h->ctx.kb_count; ++kb) {
         uint8_t *const record =
             panel_dst + kb * GEMM_B_BYTES_PER_COL * h->n0;
-        for (size_t group = 0; group < GEMM_QBLOCK_LEN / 4; ++group) {
+        for (size_t k = 0; k < GEMM_QBLOCK_LEN; ++k) {
           for (size_t local_col = 0; local_col < half_width; ++local_col) {
-            for (size_t lane = 0; lane < 4; ++lane) {
-              // NICH stores two signed QI4 values in each byte. The low
-              // nibble belongs to the first half of the panel and the high
-              // nibble belongs to the second half. The formulas intentionally
-              // vary by column, K position, and block so nibble swaps and
-              // incorrect K ordering are visible to the comparison.
-              const size_t low_col = panel_begin + local_col;
-              const size_t high_col = low_col + half_width;
-              const size_t k = group * 4 + lane;
-              const uint8_t low = gemm_test_qi4_nibble(low_col, k, kb, false);
-              const uint8_t high =
-                  gemm_test_qi4_nibble(high_col, k, kb, true);
-              uint8_t *const out =
-                  record + group * (4 * half_width) + local_col * 4 + lane;
-              *out = (uint8_t)(low | (high << 4U));
-            }
+            // NICH stores two signed QI4 values in each byte. The low nibble
+            // belongs to the first half of the panel and the high nibble
+            // belongs to the second half.
+            const size_t low_col = panel_begin + local_col;
+            const size_t high_col = low_col + half_width;
+            const uint8_t low = gemm_test_qi4_nibble(low_col, k, kb, false);
+            const uint8_t high = gemm_test_qi4_nibble(high_col, k, kb, true);
+            gemm_test_store_qi4_nich(record, half_width, local_col, k, low,
+                                      high);
           }
         }
         for (size_t local_col = 0; local_col < h->n0; ++local_col) {
