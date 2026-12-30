@@ -29,6 +29,8 @@
 #include "ref/gemm/gemm_f8e5m2rcprc_f8e5m2rcprc_f32rcprc.h"
 #include "ref/gemm/gemm_i8rcprc_i8rcprc_i32rcprc.h"
 
+#include "ref/gemm/gemm_qi8b32sf32_qi4b32sf16_f32.h"
+
 /*
  * Exponential Function Kernels
  */
