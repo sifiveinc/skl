@@ -105,6 +105,21 @@ static int8_t gemm_test_qi8_value(size_t i, size_t row, size_t kb,
                    GEMM_TEST_A_Q8_DEFAULT_OFFSET);
 }
 
+static uint8_t gemm_test_qi4_nibble(size_t col, size_t k, size_t kb,
+                                    bool high_half) {
+  if (high_half) {
+    return (uint8_t)((GEMM_TEST_B_QI4_HIGH_COL_STEP * col +
+                      GEMM_TEST_B_QI4_HIGH_K_STEP * k +
+                      GEMM_TEST_B_QI4_HIGH_KB_STEP * kb +
+                      GEMM_TEST_B_QI4_HIGH_PHASE) &
+                     GEMM_TEST_QI4_MASK);
+  }
+
+  return (uint8_t)((col + GEMM_TEST_B_QI4_LOW_K_STEP * k +
+                    GEMM_TEST_B_QI4_LOW_KB_STEP * kb) &
+                   GEMM_TEST_QI4_MASK);
+}
+
 void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_init(skl_test_t *t) {
   gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_t *h =
       (gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_t *)t->harness;
@@ -220,17 +235,10 @@ void gemm_a1b01_qi8b32sf32_qi4b32sf16_f32_init(skl_test_t *t) {
               // incorrect K ordering are visible to the comparison.
               const size_t low_col = panel_begin + local_col;
               const size_t high_col = low_col + half_width;
-              const unsigned low =
-                  (low_col +
-                   GEMM_TEST_B_QI4_LOW_K_STEP * (group * 4 + lane) +
-                   GEMM_TEST_B_QI4_LOW_KB_STEP * kb) &
-                  GEMM_TEST_QI4_MASK;
-              const unsigned high =
-                  (GEMM_TEST_B_QI4_HIGH_COL_STEP * high_col +
-                   GEMM_TEST_B_QI4_HIGH_K_STEP * (group * 4 + lane) +
-                   GEMM_TEST_B_QI4_HIGH_KB_STEP * kb +
-                   GEMM_TEST_B_QI4_HIGH_PHASE) &
-                  GEMM_TEST_QI4_MASK;
+              const size_t k = group * 4 + lane;
+              const uint8_t low = gemm_test_qi4_nibble(low_col, k, kb, false);
+              const uint8_t high =
+                  gemm_test_qi4_nibble(high_col, k, kb, true);
               uint8_t *const out =
                   record + group * (4 * half_width) + local_col * 4 + lane;
               *out = (uint8_t)(low | (high << 4U));
