@@ -203,7 +203,8 @@ SKL_FUNC void skl_depthwise_conv2d_i8hwc_i8hwim_i32hwc_zve32x(
 /* clang-format on */
 
 SKL_FUNC_PRIVATE void skl_depthwise_conv2d_f3x3_dot_product_i8_i32_channel_tile(
-    const int8_t *input[3][3], const int8_t *filter[3][3], int32_t *output,
+    const int8_t *input[3][3], const int8_t *filter[3][3],
+    int32_t *output, // NOLINT(readability-non-const-parameter)
     size_t vl, size_t output_height, size_t output_width,
     size_t output_col_stride, size_t output_next_row_remaining_offset,
     size_t input_next_col_offset, size_t input_next_row_remaining_offset) {
