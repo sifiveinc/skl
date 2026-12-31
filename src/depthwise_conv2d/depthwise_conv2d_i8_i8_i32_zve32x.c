@@ -360,6 +360,132 @@ SKL_FUNC_PRIVATE void skl_depthwise_conv2d_f3x3_dot_product_i8_i32(
                    : "vtype", "vl", "memory");
 }
 
+SKL_FUNC_PRIVATE void skl_depthwise_conv2d_f3x3_dot_product_i8_i32_channel_tile(
+    const int8_t *input[3][3], const int8_t *filter[3][3], int32_t *output,
+    size_t vl, size_t output_height, size_t output_width,
+    size_t output_col_stride, size_t output_next_row_remaining_offset,
+    size_t input_next_col_offset, size_t input_next_row_remaining_offset) {
+  size_t output_offset = 0;
+
+  for (size_t output_h = 0; output_h < output_height; output_h++) {
+    for (size_t output_w = 0; output_w < output_width; output_w++) {
+      size_t is_last = output_h == output_height - 1 &&
+                       output_w == output_width - 1;
+      size_t next_vl = is_last ? 0 : vl;
+      size_t input_offset =
+          (output_w + 1 < output_width) ? input_next_col_offset
+                                        : input_next_row_remaining_offset;
+      /* Register pairs are grouped according to the m2/m4/m8 LMUL settings:
+       *   v0-v7:     i32 accumulator
+       *   v8-v9:     dynamic filter values (filter[1][1], [2][0], [2][2])
+       *   v10-v11:   input values for columns 0 and next-input staging
+       *   v12-v13:   i16 products for input/filter pairs 3, 5, and 7
+       *   v14-v15:   input values for columns 1 and next-input staging
+       *   v16-v19:   i16 products and input values for columns 2/row 2
+       *   v20-v21:   filter[0][0]
+       *   v22-v23:   filter[0][1]
+       *   v24-v25:   filter[0][2]
+       *   v26-v27:   filter[1][0]
+       *   v28-v29:   filter[1][2]
+       *   v30-v31:   filter[2][1]
+       *
+       * The final v10/v14/v18 loads stage the next input position before
+       * the last v16 product is added to the accumulator. */
+  __asm__ volatile(
+      "vsetvli zero, %[vl], e8, m2, ta, ma\n\t"
+      "vle8.v v20, (%[filter00])\n\t"
+      "vle8.v v22, (%[filter01])\n\t"
+      "vle8.v v24, (%[filter02])\n\t"
+      "vle8.v v26, (%[filter10])\n\t"
+      "vle8.v v28, (%[filter12])\n\t"
+      "vle8.v v30, (%[filter21])\n\t"
+      "vle8.v v10, (%[input00])\n\t"
+      "vle8.v v14, (%[input01])\n\t"
+      "vle8.v v18, (%[input02])\n\t"
+      "vwmul.vv v8, v10, v20\n\t"
+      "vwmul.vv v12, v14, v22\n\t"
+      "vwmul.vv v16, v18, v24\n\t"
+      "vsetvli zero, %[vl], e16, m4, ta, ma\n\t"
+      "vwadd.vv v0, v8, v12\n\t"
+      "vsetvli zero, %[vl], e8, m2, ta, ma\n\t"
+      "vle8.v v8, (%[filter11])\n\t"
+      "vsetvli zero, %[vl], e16, m4, ta, ma\n\t"
+      "vwadd.wv v0, v0, v16\n\t"
+      "vsetvli zero, %[vl], e8, m2, ta, ma\n\t"
+      "vle8.v v14, (%[input10])\n\t"
+      "vle8.v v18, (%[input11])\n\t"
+      "vwmul.vv v12, v14, v26\n\t"
+      "vwmul.vv v16, v18, v8\n\t"
+      "vsetvli zero, %[vl], e16, m4, ta, ma\n\t"
+      "vwadd.wv v0, v0, v12\n\t"
+      "vsetvli zero, %[vl], e8, m2, ta, ma\n\t"
+      "vle8.v v8, (%[filter20])\n\t"
+      "vsetvli zero, %[vl], e16, m4, ta, ma\n\t"
+      "vwadd.wv v0, v0, v16\n\t"
+      "vsetvli zero, %[vl], e8, m2, ta, ma\n\t"
+      "vle8.v v14, (%[input12])\n\t"
+      "vle8.v v18, (%[input20])\n\t"
+      "vwmul.vv v12, v14, v28\n\t"
+      "vwmul.vv v16, v18, v8\n\t"
+      "vsetvli zero, %[vl], e16, m4, ta, ma\n\t"
+      "vwadd.wv v0, v0, v12\n\t"
+      "vsetvli zero, %[vl], e8, m2, ta, ma\n\t"
+      "vle8.v v8, (%[filter22])\n\t"
+      "vsetvli zero, %[vl], e16, m4, ta, ma\n\t"
+      "vwadd.wv v0, v0, v16\n\t"
+      "vsetvli zero, %[vl], e8, m2, ta, ma\n\t"
+      "vle8.v v14, (%[input21])\n\t"
+      "vle8.v v18, (%[input22])\n\t"
+      "vwmul.vv v12, v14, v30\n\t"
+      "vwmul.vv v16, v18, v8\n\t"
+      "vsetvli zero, %[vl], e16, m4, ta, ma\n\t"
+      "vwadd.wv v0, v0, v12\n\t"
+      "vsetvli zero, %[next_vl], e8, m2, ta, ma\n\t"
+      "vle8.v v10, (%[next_input00])\n\t"
+      "vle8.v v14, (%[next_input01])\n\t"
+      "vsetvli zero, %[vl], e16, m4, ta, ma\n\t"
+      "vwadd.wv v0, v0, v16\n\t"
+      "vsetvli zero, %[next_vl], e8, m2, ta, ma\n\t"
+      "vle8.v v18, (%[next_input02])\n\t"
+      "vsetvli zero, %[vl], e32, m8, ta, ma\n\t"
+      "vse32.v v0, (%[output])\n\t"
+      :
+      : [vl] "r"(vl), [input00] "r"(input[0][0]),
+        [input01] "r"(input[0][1]), [input02] "r"(input[0][2]),
+        [input10] "r"(input[1][0]), [input11] "r"(input[1][1]),
+        [input12] "r"(input[1][2]), [input20] "r"(input[2][0]),
+        [input21] "r"(input[2][1]), [input22] "r"(input[2][2]),
+        [filter00] "r"(filter[0][0]), [filter01] "r"(filter[0][1]),
+        [filter02] "r"(filter[0][2]), [filter10] "r"(filter[1][0]),
+        [filter11] "r"(filter[1][1]), [filter12] "r"(filter[1][2]),
+        [filter20] "r"(filter[2][0]), [filter21] "r"(filter[2][1]),
+        [filter22] "r"(filter[2][2]), [next_vl] "r"(next_vl),
+        [next_input00] "r"(input[0][0] + input_offset),
+        [next_input01] "r"(input[0][1] + input_offset),
+        [next_input02] "r"(input[0][2] + input_offset),
+        [output] "r"(output + output_offset)
+      : "v0", "v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9",
+        "v10", "v11", "v12", "v13", "v14", "v15", "v16", "v17", "v18",
+        "v19", "v20", "v21", "v22", "v23", "v24", "v25", "v26", "v27",
+        "v28", "v29", "v30", "v31", "vtype", "vl", "memory");
+
+      if (is_last) {
+        break;
+      }
+
+#pragma unroll 3
+      for (size_t i = 0; i < 3; i++) {
+#pragma unroll 3
+        for (size_t j = 0; j < 3; j++) {
+          input[i][j] += input_offset;
+        }
+      }
+      output_offset += output_col_stride;
+    }
+    output_offset += output_next_row_remaining_offset;
+  }
+}
+
 typedef struct {
   size_t *output_h, *output_w;
   size_t output_height, output_width;
@@ -495,32 +621,10 @@ SKL_FUNC void skl_depthwise_conv2d_f3x3m1_i8hwc_i8hwim_i32hwc_zve32x(
       }
     }
 
-    int32_t *output_ptr = output;
-    size_t output_h;
-    size_t output_w;
-
-    VcF3x3PostProcessArgs vc_f3x3_post_process_args;
-    vc_f3x3_post_process_args.output_h = &output_h;
-    vc_f3x3_post_process_args.output_w = &output_w;
-    vc_f3x3_post_process_args.output_height = output_height;
-    vc_f3x3_post_process_args.output_width = output_width;
-    vc_f3x3_post_process_args.input_next_col_offset = input_next_col_offset;
-    vc_f3x3_post_process_args.input_next_row_remaining_offset =
-        input_next_row_remaining_offset;
-
-    skl_depthwise_conv2d_f3x3_dot_product_i8_i32_pre_load(
-        kernel_input_ptrs, kernel_filter_ptrs, vl);
-
-    for (output_h = 0; output_h < output_height; output_h++) {
-      for (output_w = 0; output_w < output_width; output_w++) {
-        skl_depthwise_conv2d_f3x3_dot_product_i8_i32(
-            kernel_input_ptrs, kernel_filter_ptrs, output_ptr, vl,
-            skl_depthwise_conv2d_vc_f3x3_post_processing_input_i8,
-            (const void *)(&vc_f3x3_post_process_args));
-        output_ptr += output_col_stride;
-      }
-      output_ptr += output_next_row_remaining_offset;
-    }
+    skl_depthwise_conv2d_f3x3_dot_product_i8_i32_channel_tile(
+        kernel_input_ptrs, kernel_filter_ptrs, output, vl, output_height,
+        output_width, output_col_stride, output_next_row_remaining_offset,
+        input_next_col_offset, input_next_row_remaining_offset);
 
     input += vl;
     filter += vl;
